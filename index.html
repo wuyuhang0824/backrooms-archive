@@ -65,6 +65,7 @@ kbd{font:600 1em var(--mono);letter-spacing:.05em}
 body.live #hud .corn{opacity:.49}body.live #shade{opacity:0}body.live #hud{font-size:1em}
 @media(max-aspect-ratio:1/1){#menu{left:13vw}h1{font-size:21vw}#tip{bottom:14%;max-width:72%}#note{bottom:41%}#hud{font-size:1em}}
 @media(max-height:500px){#menu{left:12vw}nav button{height:2em}#hud{font-size:.95em}#panel{top:50%;max-height:95vh;padding:1em 1.5em}#note{bottom:15%}#summary{max-width:70vw;margin-bottom:.6em}h1{font-size:15vh;margin-bottom:.2em}#tip{display:none}}
+@media(max-height:500px) and (pointer:fine){body.live #tip{display:block;bottom:13%;max-width:70vw}}
 
 #loading{font:500 15px/1.6 system-ui,sans-serif;justify-items:center;padding:5vw;letter-spacing:.07em}
 #loading:before{display:none}#loading strong{font:900 clamp(32px,7vw,56px)/1.15 system-ui,sans-serif;letter-spacing:-.04em}
@@ -94,6 +95,7 @@ body.live #hud .corn{opacity:.49}body.live #shade{opacity:0}body.live #hud{font-
 <section id="panel" hidden>
  <div id="config">
  <h2>画面与声音</h2>
+ <div class="row">操作方式<button id="inputMode">自动识别　›</button></div>
  <label>渲染质量<button id="quality">高画质</button></label>
  <label>鱼眼强度<input id="lens" type="range" min="0" max="1" step=".05"></label>
  <label>录像噪点<input id="noise" type="range" min="0" max="1.7" step=".05"></label>
@@ -107,7 +109,8 @@ body.live #hud .corn{opacity:.49}body.live #shade{opacity:0}body.live #hud{font-
  <p>自由探索无尽的后室。沿途没有任务或出口，游戏会自动保存位置。</p>
  <div id="keys">
  <div class="row">移动 / 快跑<kbd>W A S D　/　Shift</kbd></div>
- <div class="row">环顾四周<kbd>鼠标、拖动或方向键</kbd></div>
+ <div class="row">环顾四周<kbd>鼠标 / 方向键</kbd></div>
+ <div class="row">重新锁定鼠标<kbd>点击画面</kbd></div>
  <div class="row">手电筒<kbd>F</kbd></div>
  <div class="row">暂停 / 返回<kbd>Esc</kbd></div>
  </div>
@@ -501,7 +504,12 @@ function draw(cam,t){
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const keyname='l0wander-v1-',read=k=>{try{return JSON.parse(localStorage.getItem(keyname+k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(keyname+k,JSON.stringify(v))}catch{}};
 const opts={hq:true,noise:.93,lens:1,bob:.88,volume:.66,sense:1,fps:false,...read('options')};
-const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
+const preferTouch=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
+let lastTouch=preferTouch;
+const controlsMode=['auto','desktop','touch'];
+if(!controlsMode.includes(opts.input))opts.input='auto';
+let touch=opts.input==='touch'||(opts.input==='auto'&&lastTouch);
+let lockPending=false,lockFailed=false,lockTimer=0;
 const initial=()=>({x:6.38,y:3.82,z:1.59,yaw:.16,pitch:-.08,roll:0,torch:false});
 let player=initial(),walked=0,staticBurst=0,elapsed=0,saved=read('run'),mode='title',resumeMode='title',ready=false;
 let state={},vX=0,vY=0,gait=0,sway=0,moveX=0,moveY=0,lookId,stickId;
@@ -561,7 +569,10 @@ function motion(dt){
  walked+=distance;
  if(elapsed-lastSave>=10)save();
  textIfChanged('clock',stamp(elapsed));
- textIfChanged('tip',touch||elapsed>12?'':(hasLock?'WASD 移动　 Shift 快跑　 F 手电筒　 Esc 暂停':'WASD 移动　 拖动视角　 Shift 快跑　 F 手电筒　 Esc 暂停'));
+ const hint=hasLock?(elapsed<12?'WASD 移动　 Shift 快跑　 F 手电筒　 Esc 暂停':''):
+   !canvas.requestPointerLock?'拖动或用方向键转向　 Esc 暂停':
+   lockFailed?'点击画面重试锁定鼠标，也可按住拖动转向':'点击画面锁定鼠标　 Esc 暂停';
+ textIfChanged('tip',touch||lockPending?'':hint);
  if(humGain)humGain.gain.setTargetAtTime(.77+.18*Math.sin(p.x*1.85+p.y*1.5)+.12*Math.cos(p.y*2),ctx.currentTime,.16);
  const phase=gait*Math.PI,amount=opts.bob*sway,off=.035*Math.sin(phase)*amount;
  return {...p,x:p.x+b*off,y:p.y-a*off,z:1.59+opts.bob*.005*Math.sin(elapsed*2.2)-.029*Math.cos(phase*2)*amount,
@@ -571,11 +582,41 @@ function clearMovement(){
  state={};moveX=moveY=vX=vY=sway=0;lookId=stickId=null;
  $('stick').firstChild.style.transform=''
 }
-function unlock(){if(document.pointerLockElement)document.exitPointerLock()}
-function lock(){
- if(touch||!canvas.requestPointerLock||document.pointerLockElement)return;
- try{const v=canvas.requestPointerLock();if(v?.catch)v.catch(()=>{})}catch{}
+function unlock(){
+ clearTimeout(lockTimer);lockPending=hasLock=false;
+ if(document.pointerLockElement===canvas)document.exitPointerLock()
 }
+function rejectedLock(){
+ if(!lockPending||document.pointerLockElement===canvas)return;
+ lockPending=false;lockFailed=true;clearTimeout(lockTimer)
+}
+function lock(){
+ if(touch||mode!=='live'||lockPending||document.pointerLockElement===canvas)return;
+ if(!canvas.requestPointerLock){lockFailed=true;return}
+ lockPending=true;lockFailed=false;lockTimer=setTimeout(rejectedLock,2000);
+ try{
+  const result=canvas.requestPointerLock();
+  if(result?.catch)result.catch(rejectedLock)
+ }catch{rejectedLock()}
+}
+function chooseInput(isTouch){
+ lastTouch=isTouch;
+ const next=opts.input==='auto'?isTouch:opts.input==='touch';
+ if(next!==touch){
+  touch=next;clearMovement();if(touch)unlock();
+ }
+ $('mobile').hidden=mode!=='live'||!touch;
+ $('keys').hidden=touch;$('touchHelp').hidden=!touch;
+}
+document.addEventListener('pointerdown',e=>{
+ if((e.pointerType==='mouse'||e.pointerType==='touch'||e.pointerType==='pen')&&
+   mode!=='live')chooseInput(e.pointerType!=='mouse')
+},true);
+$('inputMode').onclick=()=>{
+ opts.input=controlsMode[(controlsMode.indexOf(opts.input)+1)%3];
+ chooseInput(lastTouch);optionsRefresh()
+};
+document.addEventListener('pointerlockerror',rejectedLock);
 function start(){
  if(!ready)return;
  if(mode==='title'&&saved){
@@ -583,7 +624,7 @@ function start(){
  }else if(mode!=='pause'){
   player=initial();walked=elapsed=gait=0
  }
- const paused=mode==='pause';mode='live';hasLock=false;
+ const paused=mode==='pause';mode='live';hasLock= document.pointerLockElement===canvas;lockFailed=false;
  $('menu').hidden=$('panel').hidden=true;$('play').hidden=false;
  document.body.classList.add('live');$('mobile').hidden=!touch;
  lastSave=elapsed;stream(player.x,player.y);
@@ -625,6 +666,7 @@ function panel(which){
 $('controls').onclick=()=>panel('help');$('settings').onclick=()=>panel('config');$('back').onclick=()=>menu(resumeMode);
 $('keys').hidden=touch;$('touchHelp').hidden=!touch;
 function optionsRefresh(){
+ $('inputMode').textContent=({auto:'自动识别',desktop:'键鼠',touch:'触屏'})[opts.input]+'　›';
  $('quality').textContent=liteMode?'轻量模式　›':opts.hq?'高画质　›':'流畅　›';
  $('showfps').textContent='帧率显示　'+(opts.fps?'开':'关');
  $('fps').hidden=!opts.fps;
@@ -647,7 +689,10 @@ function look(dx,dy){
  player.pitch=clamp(player.pitch-dy*.00265*opts.sense,-1.28,1.28)
 }
 document.addEventListener('pointerlockchange',()=>{
- if(document.pointerLockElement===canvas){hasLock=true;if(mode!=='live')unlock()}
+ if(document.pointerLockElement===canvas){
+  clearTimeout(lockTimer);lockPending=lockFailed=false;hasLock=true;lookId=null;
+  if(mode!=='live'||touch)unlock()
+ }
  else if(hasLock){hasLock=false;pause()}
 });
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)look(e.movementX,e.movementY)});
@@ -656,11 +701,13 @@ canvas.onpointerdown=e=>{
  if(mode!=='live')return;
  if(document.pointerLockElement===canvas)return;
  if(!document.pointerLockElement){
-  lookId=e.pointerId;lx=e.clientX;ly=e.clientY;try{canvas.setPointerCapture(lookId)}catch{}
+  if(e.pointerType==='mouse'&&!touch&&e.button===0)lock();
+  lookId=e.pointerId;lx=e.clientX;ly=e.clientY;
+  if(e.pointerType!=='mouse')try{canvas.setPointerCapture(lookId)}catch{}
  }
 };
 canvas.onpointermove=e=>{
- if(e.pointerId===lookId&&!document.pointerLockElement){
+ if(e.pointerId===lookId&&!document.pointerLockElement&&(e.pointerType!=='mouse'||(e.buttons&1))){
    const s=touch?1.9:1;look((e.clientX-lx)*s,(e.clientY-ly)*s);lx=e.clientX;ly=e.clientY
  }
 };
@@ -676,6 +723,9 @@ stick.onpointerup=stick.onpointercancel=e=>{if(e.pointerId===stickId){moveX=move
 window.addEventListener('keydown',e=>{
  if(!ready||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
  const code=e.code;
+ if(touch&&['KeyW','KeyS','KeyA','KeyD','Enter','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
+  chooseInput(false);if(mode==='live'&&!touch)lock()
+ }
  if(mode==='live'){
   e.preventDefault();state[code]=true;
   if(code==='KeyF')flashlight();
