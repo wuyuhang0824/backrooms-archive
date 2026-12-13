@@ -1,6 +1,6 @@
 const ROOT=self.registration.scope;
 const prefix='backrooms-archive-'+new URL(ROOT).pathname+'-';
-const version=prefix+'72b49db99fdbb87b';
+const version=prefix+'6b9aaeac2d4492d';
 self.addEventListener('install', event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
  const page=await fetch(ROOT,{cache:'reload'});
@@ -15,7 +15,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const req=event.request;
- if(req.method!=='GET'||!req.url.startsWith(ROOT))return;
+ if(req.headers.has('range')||req.method!=='GET'||!req.url.startsWith(ROOT))return;
  const path=new URL(req.url).pathname.slice(new URL(ROOT).pathname.length);
  const home=(path===''||path==='index.html')&&req.mode==='navigate';
  if(!home&&!path.startsWith('assets/'))return;
@@ -24,9 +24,11 @@ self.addEventListener('fetch',event=>{
   try{
    cache=await caches.open(version);
    const saved=await cache.match(home?ROOT:req);
-   if(saved)return saved
+   if(saved&&!home)return saved
   }catch{}
-  const live=await fetch(req);
+  let live;
+  try{live=await fetch(req);if(home&&!live.ok)throw Error('offline')}
+  catch(e){const cached=await cache?.match(home?ROOT:req);if(cached)return cached;throw e}
   if(cache&&live.ok&&live.status===200){
    try{await cache.put(home?ROOT:req,live.clone())}catch{}
   }
