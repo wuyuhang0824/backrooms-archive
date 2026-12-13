@@ -137,6 +137,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 @media(max-width:360px){#fieldReport header i{display:none}}
 #fieldReport{z-index:10}
 #play:has(#fieldReport:not([hidden])) #mobile{visibility:hidden}
+@media(max-width:560px){body.live:has(#power:not([hidden])) #touchLight{bottom:62%}}
 #tape37 small{font:600 .82em/1.6 var(--mono),sans-serif;color:#795036;letter-spacing:.065em;white-space:pre}
 #tape37 h2{margin:.15em 0 .8em;letter-spacing:.05em}
 #tape37 h3{font-size:.96em;margin:0 0 .48em;padding:.6em 0 .18em;border-top:1px solid #61452a55}
@@ -147,7 +148,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 #panel:has(#tape37:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
 #panel #tape37{overflow-y:auto;scrollbar-width:thin;touch-action:pan-y;padding-right:.5em;overscroll-behavior:contain}
 #panel:has(#tape37:not([hidden])) #back{align-self:flex-start;flex-shrink:0;background:var(--ivory);padding:0 .68em;border:1px solid #7a402680}
-</style></head>
+#enableSound{pointer-events:auto;position:absolute;z-index:5;left:50%;top:18%;transform:translateX(-50%);background:#121712cf;color:white;padding:12px 18px;border:1px solid #fef7dc80;white-space:nowrap}</style></head>
 <body>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
 <div id="hud" aria-hidden="true">
@@ -197,7 +198,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  </div>
  <button id="back">←　返回</button>
 </section>
-<div id="play" hidden><div id="interactions" hidden>
+<div id="play" hidden><button id="enableSound" hidden>点击恢复声音</button><div id="interactions" hidden>
  <button id="useDoor" hidden></button><button id="readDoc" hidden></button><button id="collect" hidden></button>
  <button id="inspect" hidden></button><button id="power" hidden></button>
 </div>
@@ -253,4 +254,4 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/manila-79b07e2c0c2b7c.js" onerror="sceneError()"></script></body></html>
+<script async src="./assets/manila-dacb48997b945b.js" onerror="sceneError()"></script></body></html>
