@@ -126,6 +126,17 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 #fieldReport{border-top:6px solid #795239;border-bottom:4px solid #9d795a}
 #fieldReport header b{letter-spacing:.025em}
 #fieldReport .danger{transform:rotate(-.5deg);background:#8f311207}
+#fieldReport{border:0;background-color:#ddc399;background-size:100% 100%;background-attachment:local;color:#352818;font-family:"Noto Serif CJK SC","Songti SC",SimSun,serif;box-shadow:inset 0 0 12px #7b4c1b6b,0 8px 38px #130f08ba,0 0 0 140vmax #0d0e0dad;scrollbar-width:thin;scrollbar-color:#795431 #c4a570}
+#fieldReport header{border-bottom:4px double #48311f}
+#fieldReport header i{font:900 clamp(12px,2vw,19px) var(--mono);letter-spacing:.08em;transform:rotate(-8deg);border:3px double;padding:.12em .38em;color:#8b311cca;mix-blend-mode:multiply}
+#fieldReport footer{border-color:#826845}
+#fieldReport .danger{color:#782c18}
+#fieldReport #fold{background:#382b1ce0;color:#f7e4c0;border:1px solid #413423;border-radius:2px}
+#fieldReport #fold:hover{background:#291d14}
+@media(max-width:425px){#fieldReport{padding:24px 20px;font-size:15px}#fieldReport header b{font-size:21px}#fieldReport header{font-size:10px}}
+@media(max-width:360px){#fieldReport header i{display:none}}
+#fieldReport{z-index:10}
+#play:has(#fieldReport:not([hidden])) #mobile{visibility:hidden}
 </style></head>
 <body>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
@@ -181,7 +192,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  <button id="inspect" hidden></button><button id="power" hidden></button>
 </div>
 <article id="fieldReport" hidden>
- <header><b>M.E.G.</b><span>勘查记录　00 / 37<br>马尼拉房间 · 留存副本</span></header>
+ <header><b>M.E.G.</b><i>ONE WAY</i><span>勘查记录　00 / 37<br>马尼拉房间 · 留存副本</span></header>
  <h2>给看见积水的人</h2>
  <p>你进来的那扇门外还是 Level 0。可以在这里歇一会儿。我们在桌上留了一台定位仪，离开时记得带上。</p>
  <p>积水很少见。关掉手电，慢慢挪动视角。如果地毯上那片暗斑能映出头顶的灯管，先停下。</p>
@@ -232,4 +243,4 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/manila-bf3e438f76c844.js" onerror="sceneError()"></script></body></html>
+<script async src="./assets/manila-e29e7f4d58493b.js" onerror="sceneError()"></script></body></html>
