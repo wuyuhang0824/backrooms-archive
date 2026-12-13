@@ -1,6 +1,6 @@
 const ROOT=self.registration.scope;
 const prefix='backrooms-archive-'+new URL(ROOT).pathname+'-';
-const version=prefix+'72b49db99fdbb87b';
+const version=prefix+'8640423032c40011';
 self.addEventListener('install', event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
  const page=await fetch(ROOT,{cache:'reload'});

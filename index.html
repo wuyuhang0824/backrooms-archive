@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Backrooms Archive · 后室档案</title>
+<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>后室档案 · Beta v0.2</title>
 <style>
 :root{--ivory:#faf9f5;--slate:#141413;--clay:#d97757;--oat:#e3dacc;--mono:"Liberation Mono",Consolas,monospace;--s:clamp(14px,1.45vw,25px);--mx:4.4vw;--my:6vh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -70,6 +70,16 @@ body.live #shade{opacity:0}body:has(#panel:not([hidden])) #hud{visibility:hidden
 @media(max-aspect-ratio:1/1){#menu{left:13vw}h1{font-size:21vw}#tip{bottom:14%;max-width:72%}#note{bottom:41%}}
 @media(max-height:500px){#menu{left:12vw}nav button{height:2em}#panel{top:50%;max-height:95vh;padding:1em 1.5em}#note{bottom:15%}#summary{max-width:70vw;margin-bottom:.6em}h1{font-size:15vh;margin-bottom:.2em}#tip{display:none}}
 @media(max-height:500px) and (pointer:fine){body.live #tip{display:block;bottom:18%;max-width:70vw;font-size:12px}}
+#rise{bottom:24%;right:calc(7% + 58px)}#dive{bottom:24%;right:calc(7% + 116px)}
+#mobile button:active{background:#165358ad}
+#fade{background:#06171a;transition:none}
+#help a{color:#844129}#help details{font-size:.88em}
+#menu{max-height:96vh;overflow-y:auto;overflow-x:hidden;padding:0 1em 0 2em;margin-left:-2em;touch-action:pan-y;scrollbar-width:none}
+#signal{position:absolute;top:23%;left:50%;transform:translateX(-50%);font-size:clamp(12px,1.2vw,17px);text-align:center;width:max-content;max-width:64%;background:#0c1a1da3;padding:.45em 1em;letter-spacing:.06em;line-height:1.65;white-space:pre-line}
+#menu #summary{max-width:72vw}
+@media(max-height:530px){#menu #summary{font-size:.86em;margin-bottom:.18em}#menu #layer{font-size:13vh}}
+@media(max-height:470px){#menu #summary{margin-bottom:0}#menu nav{gap:0}#menu nav button{min-height:30px;height:9.3vh}#menu #layer{font-size:13vh}#menu{top:50%}}
+@media(max-width:460px){#menu #layer{font-size:17vw}}
 
 #loading{font:500 15px/1.6 system-ui,sans-serif;justify-items:center;padding:5vw;letter-spacing:.07em}
 #loading:before{display:none}#loading strong{font:900 clamp(32px,7vw,56px)/1.15 system-ui,sans-serif;letter-spacing:-.04em}
@@ -91,7 +101,7 @@ body.live #shade{opacity:0}body:has(#panel:not([hidden])) #hud{visibility:hidden
 </div>
 <section id="menu">
  <div class="kicker flex" id="kicker">后室　/　THE BACKROOMS</div>
- <h1>LEVEL 0</h1>
+ <h1 id="layer">LEVEL 0</h1>
  <div id="summary" hidden></div>
  <nav id="nav"><button id="start" class="sel">开始探索</button><button id="settings">相机与声音</button><button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
 </section>
@@ -110,22 +120,27 @@ body.live #shade{opacity:0}body:has(#panel:not([hidden])) #hud{visibility:hidden
  </div>
  <div id="help" hidden>
  <h2>操作说明</h2>
- <p>自由探索无尽的后室。沿途没有任务或出口，游戏会自动保存位置。</p>
+ <p>从 Level 0 起点向前走，留意地毯上的异常积水。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
  <div id="keys">
  <div class="row">移动 / 快跑<kbd>W A S D　/　Shift</kbd></div>
  <div class="row">环顾四周<kbd>鼠标 / 方向键</kbd></div>
  <div class="row">重新锁定鼠标<kbd>点击画面</kbd></div>
  <div class="row">切换取景器<kbd>V</kbd></div>
+ <div class="row">深水下潜 / 上浮<kbd>C　/　空格</kbd></div>
  <div class="row">手电筒<kbd>F</kbd></div>
  <div class="row">暂停 / 返回<kbd>Esc</kbd></div>
  </div>
- <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑。右手滑动屏幕转向。点击照明按钮开关手电筒。</p>
+ <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑。右手滑动屏幕转向。深水中按住下潜或上浮。点击照明按钮开关手电筒。</p>
+ <p>崇高里没有实体，也没有溺水倒计时。Level 0 到崇高的单向切入是本游戏的改编。</p>
+ <details><summary>资料与素材</summary>
+ <p>本层改编自 egglord 的 <a href="https://backrooms-wiki.wikidot.com/level-37" target="_blank" rel="noopener">Sublimity</a>，参考 Ambersight 的<a href="https://backrooms-wiki-cn.wikidot.com/level-37" target="_blank" rel="noopener">中文译文</a>。层级设定及改编内容按 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a> 共享。</p>
+ <p>CC0 素材包括 Poly Haven 的 <a href="https://polyhaven.com/a/interior_tiles">Interior Tiles</a>，Freesound 上 vero.marengere 的<a href="https://freesound.org/people/vero.marengere/sounds/524516/">水花 04</a>、<a href="https://freesound.org/people/vero.marengere/sounds/524524/">水花 05</a> 和 jpkweli 的<a href="https://freesound.org/people/jpkweli/sounds/154774/">脚步声</a>。</p></details>
  </div>
  <button id="back">←　返回</button>
 </section>
 <div id="play" hidden>
- <div id="tip"></div>
- <div id="mobile" hidden><div id="stick"><i></i></div><button id="touchLight">照明</button><button id="touchPause">暂停</button></div>
+ <div id="tip"></div><div id="signal" hidden></div>
+ <div id="mobile" hidden><div id="stick"><i></i></div><div id="swim" hidden><button id="rise">上浮</button><button id="dive">下潜</button></div><button id="touchLight">照明</button><button id="touchPause">暂停</button></div>
 </div>
 <div id="fps" style="position:fixed;top:1vh;left:50%;transform:translateX(-50%);font:14px monospace;text-shadow:1px 1px 2px #111" hidden></div>
 <div id="fade"></div><div id="loading" role="status" aria-live="polite">
@@ -183,7 +198,7 @@ const frag=`#version 300 es
 precision highp float;
 in vec2 uv,light;in vec3 ray;flat in vec4 obj;flat in vec3 norm;
 uniform sampler2D carpet,tile,paper,baked;
-uniform float time,torch,exposure;uniform vec4 zone;
+uniform vec2 wetCenter;uniform float time,torch,exposure;uniform vec4 zone;
 
 out vec4 color;
 void main(){
@@ -197,6 +212,19 @@ void main(){
    if(kind<.5){
      float t=texture(carpet,uv).r*1.50;
      base=vec3(.352,.284,.163)*t*t;
+     vec2 delta=(uv-wetCenter)/.197;
+     if(dot(delta,delta)<6.25){
+      vec2 wave=delta+vec2(.16*sin(delta.y*4.),.21*cos(delta.x*5.));
+      float d=length(wave*vec2(.97,.76))+.095*sin(9.*delta.x)*cos(delta.y*6.)+.047*sin(delta.x*19.+delta.y*14.);
+      float ripple=.5+.5*sin(23.*length(delta+vec2(.42,-.37))-3.*time);
+      float wet=1.-smoothstep(1.05,1.58,d);
+      base*=1.-wet*.65;
+      vec2 plane=delta+vec2(.046,.13)*ripple+.026*sin(delta.yx*25.+time*.8);
+      float glint=(1.-smoothstep(.12,.195,abs(plane.x-.28)))*(1.-smoothstep(.42,.58,abs(plane.y-.14)));
+      float edge=1.-smoothstep(.02,.07,abs(d-.96));
+      base=mix(base,vec3(.056,.117,.108)+vec3(.14,.24,.25)*(.31+ripple*.35+glint*3.6),1.-smoothstep(.9,.98,d));
+      base+=vec3(.06,.10,.11)*edge;
+     }
    }else if(kind<1.5){
      float t=texture(tile,uv).r*1.328;
      base=vec3(.857,.812,.651)*t*t;
@@ -286,7 +314,16 @@ void main(){
  float r2=dot(p*vec2(1.,opts.x),p*vec2(1.,opts.x))/(1.+opts.x*opts.x);
  float mag=1.-opts.y*(1.-r2)*(.386+.084*r2);
  vec2 q=.5+p*mag*.5;
- vec3 s=texture(src,q).rgb;
+ float bead=0.;
+ if(opts.w>0.){
+   vec2 cell=tc*vec2(16.,16.*opts.x);
+   vec2 rng=fract(sin(floor(cell)*mat2(27.1,91.8,11.3,57.6))*375.12);
+   vec2 a=fract(cell)-.23-rng*.54;
+   float rad=length(a*vec2(1.3,1.));
+   bead=(1.-smoothstep(.068,.18,rad))*step(.77,rng.x)*opts.w;
+   q+=a*bead*.084;
+ }
+ vec3 s=texture(src,q).rgb+bead*.044;
  s.b=mix(s.b,texture(src,q+p*.00112*r2).b,.84);
  vec4 bloom=texture(halo,q);
  float h=bloom.a;
@@ -387,15 +424,34 @@ function sector(i,j){
  return {i,j,id,rot,offset:origin?0:(n>>>18)/16384,light:origin?1:.81+.34*((n>>>9)&255)/255}
 }
 let centerX=Infinity,centerY=Infinity,nearby=[],walls=[];
+// At least one anomaly per 3 x 3 sectors. Its centre and the collision
+// trigger share world coordinates, including in rotated and negative sectors.
+let pools0=[];
+function anomaly(q){
+ if(!q.i&&!q.j)return [7.03,9.5];
+ const bx=Math.floor(q.i/3),by=Math.floor(q.j/3),pick=hash(bx-17,by+97)%9;
+ if((q.i-3*bx)+3*(q.j-3*by)!==pick)return null;
+ const [a,b,c,d]=q.rot;
+ const boxes=layouts[q.id].blocks;
+ let clear=-1,best;
+ for(let x=2;x<=17;x+=1)for(let y=2;y<=17;y+=1){
+  let r=1000;
+  for(const [l,m,h,k] of boxes){
+   r=Math.min(r,(x-clamp(x,l,h))**2+(y-clamp(y,m,k))**2);if(r<=clear)break
+  }
+  if(r>clear){clear=r;best=[q.i*S+H+a*(x-H)+c*(y-H),q.j*S+H+b*(x-H)+d*(y-H)]}
+ }
+ return clear>.9?best:null
+}
 function stream(x,y){
  const cx=Math.floor(x/S),cy=Math.floor(y/S);
  if(cx===centerX&&cy===centerY)return;
  centerX=cx;centerY=cy;
- const chunks=[],solids=[];
+ const chunks=[],solids=[];pools0=[];
  for(let j=cy-2;j<=cy+2;j++)for(let i=cx-2;i<=cx+2;i++){
   const q=sector(i,j),[a,b,c,d]=q.rot;
   q.x=(i-cx)*S+H;q.y=(j-cy)*S+H;
-  chunks.push(q);
+  q.pool=anomaly(q);if(q.pool)pools0.push(q.pool);chunks.push(q);
   if(Math.abs(i-cx)>1||Math.abs(j-cy)>1)continue;
   for(const [x1,y1,x2,y2] of layouts[q.id].blocks){
     const u=(x1+x2)/2-H,v=(y1+y2)/2-H;
@@ -472,6 +528,7 @@ function draw(cam,t){
  const aspect=canvas.height/canvas.width;
  const right=[a,-b,0],up=[-b*s,-a*s,c];
  scene.use();gl.enable(gl.DEPTH_TEST);gl.clearColor(.08,.061,.03,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ if(cam.level){pool.render(cam,t)}else{
  gl.useProgram(main.p);
  stream(x,y);
  const ex=x-centerX*S,ey=y-centerY*S;
@@ -488,10 +545,13 @@ function draw(cam,t){
   if(Math.max(0,Math.abs(dx)-H)**2+Math.max(0,Math.abs(dy)-H)**2>35*35)continue;
   if((dx*b+dy*a+H*(Math.abs(b)+Math.abs(a)))*c+Math.abs(s)*1.7<0)continue;
   const part=layouts[q.id];
+  if(q.pool)gl.uniform2f(main.wetCenter,(q.pool[0]-centerX*S)*.197+(centerX*S*.197)%1,(q.pool[1]-centerY*S)*.197+(centerY*S*.197)%1);
+  else gl.uniform2f(main.wetCenter,80,80);
   gl.uniformMatrix2fv(main.orientation,false,q.rot);
   gl.uniform4f(main.zone,q.x,q.y,q.offset,1);
   gl.uniform1f(main.exposure,exp);
   gl.drawArrays(gl.TRIANGLES,part.first,part.count);
+ }
  }
  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,glowA.f);
@@ -502,9 +562,574 @@ function draw(cam,t){
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
  gl.useProgram(finish.p);bind(scene.tex,4);bind(glowA.tex,5);
- gl.uniform4f(finish.opts,aspect,opts.lens,opts.noise+staticBurst*3,0);
+ gl.uniform4f(finish.opts,aspect,opts.lens,opts.noise+staticBurst*3,cam.level&&cam.z>0?pool.wet:0);
  gl.uniform2f(finish.seed,Math.random(),Math.random());gl.drawArrays(gl.TRIANGLES,0,3)
 }
+
+// Local coordinates in metres. The baking tool and the game use exactly the same surfaces.
+function poolArchitecture(){
+ const rooms=[],PI=Math.PI,s=Math.sin,c=Math.cos,D=Math.hypot;
+ const dist=(a,b)=>D(...a.map((x,i)=>x-b[i]));
+ const lights=[
+ // ceiling, skylight (centre and half size), intensity
+ [7.2,-1,2.6,4.4,5.4,1.12],[6.2,0,4,1.6,6,1],[11,2,2,3,3,1.26],
+ [8,0,0,3,3,1.25],[6.8,2,0,1.6,9,1.1],[5.6,8,3,.4,4,.09],
+ [10,0,0,3.4,3.4,.83],[11.2,-2,0,3,4.4,1.35],[14,0,-1,8,5.6,1.08],[6.2,0,0,5.4,4,1.11]
+ ];
+ for(const [id,sky] of lights.entries()){
+  const [H,L,M,W,T]=sky,faces=[],blocks=[],rises=[],drums=[],spiral=[];
+  const deep=[-2.8,-.4,-.4,-.4,-4.6,-.4,-12,-.4,-6,-6.4][id];
+  const R=[3.6,0,0,0,6.6,0,5.8,0,10,8.8][id],B=id===0?4.6:R;
+  rooms.push({id,sky,faces,blocks,drums,rises,deep,R,B,spiral});
+  function face(a,b,d,e,n,k=0,uv){
+   const p=[a,b,d,e],w=Math.max(dist(a,b),dist(e,d)),h=Math.max(dist(a,e),dist(b,d));
+   if(w<.0001||h<.0001)return;
+   const normals=typeof n[0]==='number'?[n,n,n,n]:n;
+   if(!uv){
+    const u=Math.abs(n[0])>.9?1:0,v=Math.abs(n[2])>.9?1:2;
+    uv=p.map(t=>[t[u],t[v]])
+   }
+   faces.push({p,n:normals,w,h,k,uv})
+  }
+  function flat(x,y,X,Y,z,sign=1,k=0){
+   face([x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[0,0,sign],k)
+  }
+  function box(x,y,X,Y,z,Z,solid=0,k=0){
+   if(solid===1)blocks.push([x,y,X,Y,z,Z]);
+   if(solid===2)rises.push([x,y,X,Y,Z]);
+   flat(x,y,X,Y,Z,1,k);flat(x,y,X,Y,z,-1,k);
+   for(const d of [-1,1]){
+    const v=d<0?x:X,u=d<0?y:Y;
+    face([v,y,z],[v,Y,z],[v,Y,Z],[v,y,Z],[d,0,0],k);
+    face([x,u,z],[X,u,z],[X,u,Z],[x,u,Z],[0,d,0],k)
+   }
+  }
+  function column(x,y,r,z,Z,solid=true){
+   const count=r>.8?36:24;
+   if(solid)drums.push([x,y,r,z,Z]);
+   for(let i=0;i<count;i++){
+    const a=2*PI*i/count,b=2*PI*(i+1)/count;
+    const pt=(q,h)=>[x+r*c(q),y+r*s(q),h],n=q=>[c(q),s(q),0];
+    const u=Math.round(2*PI*r*5)*.2/count;
+    face(pt(a,z),pt(b,z),pt(b,Z),pt(a,Z),[n(a),n(b),n(b),n(a)],0,[[i*u,z],[(i+1)*u,z],[(i+1)*u,Z],[i*u,Z]]);
+    if(Z<H-.01)face(pt(a,Z),pt(b,Z),[x,y,Z],[x,y,Z],[0,0,1]);
+   }
+  }
+  // A row of full depth arched openings with a continuous tiled intrados.
+  function arches(axis,y,t,start,count,r,pier,spring,top,bottom=-.4,legs=true){
+   const pt=(u,v,h)=>axis?[v,u,h]:[u,v,h];
+   const leg=(x,X)=>axis?box(y,x,y+t,X,bottom,top,1):box(x,y,X,y+t,bottom,top,1);
+   for(let j=0;j<count;j++){
+    const m=start+j*(2*r+pier);
+    if(legs&&j)leg(m-r-pier,m-r);
+    for(let i=0;i<20;i++){
+     const a=i*PI/20,b=(i+1)*PI/20;
+     const x=m+r*c(a),X=m+r*c(b),z=spring+r*s(a),Z=spring+r*s(b);
+     for(const d of [-1,1]){
+      const v=d<0?y:y+t;
+      face(pt(x,v,z),pt(X,v,Z),pt(X,v,top),pt(x,v,top),pt(0,d,0))
+     }
+     const n=q=>pt(-c(q),0,-s(q)),u=a*r,v=b*r;
+     face(pt(x,y,z),pt(X,y,Z),pt(X,y+t,Z),pt(x,y+t,z),[n(a),n(b),n(b),n(a)],0,[[u,0],[v,0],[v,t],[u,t]])
+    }
+   }
+  }
+  // Flush thresholds at all four edges, including the rotated rooms.
+  for(let axis=0;axis<2;axis++)for(const d of [-1,1]){
+   const y=d===1?11.6:-12;
+   for(const x of [-12,2.4]){
+    const X=x+9.6;
+    if(axis)box(y,x,y+.4,X,-.4,H,1);else box(x,y,X,y+.4,-.4,H,1)
+   }
+   arches(axis,y,.4,0,1,2.4,0,2.6,H)
+  }
+  flat(-12,-12,12,12,deep);
+  if(R){
+   for(const d of [-1,1]){
+    const x=d<0?-12:R,y=d<0?-12:B;
+    box(x,-12,x+12-R,12,deep,-.4);
+    box(-R,y,R,y+12-B,deep,-.4)
+   }
+  }
+  if(id!==3){
+   const a=L-W,b=L+W,d=M-T,e=M+T;
+   box(-12,-12,a,12,H,H+1);box(b,-12,12,12,H,H+1);
+   box(a,-12,b,d,H,H+1);box(a,e,b,12,H,H+1);
+   flat(a,d,b,e,H+1,-1,1);
+  }else{
+   // Circular drum and spherical dome under an open oculus.
+   flat(-12,-12,12,12,H+8,-1,1);
+   for(let i=0;i<48;i++){
+    const a=i*PI/24,b=(i+1)*PI/24;
+    const pt=(q,r,z)=>[r*c(q),r*s(q),z],edge=q=>pt(q,12/Math.max(Math.abs(c(q)),Math.abs(s(q))),H);
+    face(pt(a,9,H),pt(b,9,H),edge(b),edge(a),[0,0,-1]);
+    for(let j=0;j<10;j++){
+     const arc=q=>q*1.225/10,u=arc(j),v=arc(j+1),p=(q,r)=>pt(q,9*c(r),H+6*s(r));
+     const n=(q,r)=>pt(q,-c(r),-1.5*s(r));
+     face(p(a,u),p(b,u),p(b,v),p(a,v),[n(a,u),n(b,u),n(b,v),n(a,v)],0,[[a*9,u*7],[b*9,u*7],[b*9,v*7],[a*9,v*7]])
+    }
+   }
+  }
+  if(id===0){
+   for(const x of [-4.8,4.8]){
+    arches(1,x-.5,1,-7.2,4,2,.8,2.6,H);
+    for(const y of [-9.6,-4.8,0,4.8,9.6])column(x,y,.84,-.4,H);
+    for(const y of [-9.6,9.6])box(x-.5,y-.4,x+.5,y+.4,-.4,H,1)
+   }
+   for(let j=0;j<12;j++)box(-3.6,-4.6+j*.4,3.6,-4.2+j*.4,deep,-.6-j*.2,2);
+   for(let j=0;j<12;j++)box(-9.2,-11.6+j*.4,-6,-11.2+j*.4,-.4,2-j*.2,2);
+  }
+  if(id===1||id===5){
+   for(const x of [-3.6,2.6]){
+    arches(1,x,1,-9.2,5,1.8,1,2.4,H);
+    for(const y of [-11.6,11])box(x,y,x+1,y+.6,-.4,H,1)
+   }
+   if(id===1)for(const y of [-8,-3,2,7])arches(0,y,.6,0,1,2.6,0,2.4,H);
+   if(id===5)for(const x of [-8.6,7.4])for(const y of [-11.6,1.6])box(x,y,x+1.2,y+10,-.4,H,1)
+  }
+  if(id===2){
+   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+    if(Math.abs(i)+Math.abs(j)>1)column(i*4.4,j*4.4,(i+j)%2?.72:1.25,-.4,H)
+   }
+  }
+  if(id===3){
+   for(let i=0;i<12;i++){
+    const a=(i+.5)*PI/6;
+    column(8.4*c(a),8.4*s(a),.65,-.4,H);
+   }
+   for(let i=0;i<5;i++){column(0,0,4.3-i*.52,-.4,-.2+i*.2,false)}
+  }
+  if(id===4){
+   for(let i=0;i<15;i++){
+    const u=i*.4;
+    box(-6.6,-6.6+u,6.6,-6.2+u,deep,-.6-i*.2,2);
+    box(-6.6,6.2-u,6.6,6.6-u,deep,-.6-i*.2,2)
+   }
+   for(const x of [-8.8,7.2])for(const y of [-11.6,2.6])box(x,y,x+1.6,y+9,-.4,H,1)
+  }
+  if(id===6){
+   for(let i=0;i<8;i++){
+    const a=(i+.5)*PI/4;
+    column(4.8*c(a),4.8*s(a),.56,deep,H);
+   }
+   for(const z of [-10,-6.4,-3])for(const y of [-3.4,2.8])arches(0,y,.6,0,1,3,0,z-1,z+2,deep,false)
+  }
+  if(id===7){
+   column(0,0,1.4,-.4,H);
+   for(let i=0;i<38;i++){
+    const a=i*PI/16,b=(i+1)*PI/16,z=-.2+i*.2;
+    const pt=(q,r,h)=>[r*c(q),r*s(q),h];
+    const A=pt(a,1.39,z),B=pt(a,4,z),C=pt(b,4,z),E=pt(b,1.39,z);
+    face(A,B,C,E,[0,0,1]);
+    const down=p=>[p[0],p[1],z-.4];
+    face(down(A),down(B),down(C),down(E),[0,0,-1]);
+    for(const [u,v,n] of [[A,B,[s(a),-c(a),0]],[B,C,[c(a+.098),s(a+.098),0]],[C,E,[-s(b),c(b),0]]])
+     face(down(u),down(v),v,u,n,0,[[0,z-.4],[dist(u,v),z-.4],[dist(u,v),z],[0,z]]);
+    spiral.push([a,b,z])
+   }
+  }
+  if(id===8)for(const x of [-10.8,10.8]){
+   arches(1,x-.4,.8,-7.6,3,3.2,1.2,6,H);
+   for(const y of [-11.6,10.8])box(x-.4,y,x+.4,y+.8,-.4,H,1)
+  }
+  if(id===9){
+   for(const y of [-5.6,-.4,4.8]){
+    arches(0,y,.8,-5.6,3,2.4,.8,-4,-.8,deep);
+    for(const x of [-8.4,8.4])column(x,y+.4,.56,deep,H)
+   }
+   for(const x of [-4,4])column(x,0,.92,deep,H)
+  }
+ }
+ // Deterministic shelf atlas in room order. Keep one texel of guard on each side.
+ const side=2048,res=6;
+ let x=0,y=0,h=0;
+ for(const f of rooms.flatMap(q=>q.faces).sort((a,b)=>Math.ceil(b.h*res-.00001)-Math.ceil(a.h*res-.00001))){
+  const w=Math.ceil(f.w*res-.00001)+1,v=Math.ceil(f.h*res-.00001)+1;
+  if(x+w+2>side){x=0;y+=h;h=0}
+  f.lm=[x+1,y+1,w,v];x+=w+2;h=Math.max(h,v+2)
+ }
+ return {rooms,side,used:y+h}
+}
+
+const pool=(()=>{
+ const vertex=`#version 300 es
+ precision highp float;
+ layout(location=0)in vec3 pos;
+ layout(location=1)in vec3 normal;
+ layout(location=2)in vec2 tex;
+ layout(location=3)in vec2 lm;
+ layout(location=4)in float mat;
+ uniform vec3 eye,ahead,up,side;
+ uniform vec2 zoom,origin;
+ uniform mat2 rot;
+ out vec3 P,N,V;
+ out vec2 U,L;
+ flat out float K;
+ void main(){
+   P=pos;N=normal;U=tex;L=lm;K=mat;
+   vec3 ray=vec3(rot*pos.xy+origin,pos.z)-eye;
+   V=vec3(ray.xy*rot,ray.z);
+   float z=dot(ray,ahead);
+   gl_Position=vec4(vec2(dot(ray,side),dot(ray,up))*zoom,z*1.00087-.046,z);
+ }`;
+ const tiles=`#version 300 es
+ precision highp float;
+ in vec3 P,N,V;
+ in vec2 U,L;
+ flat in float K;
+ uniform vec4 sky;
+ uniform vec3 sun,axis;
+ uniform float ceiling,time,lamp,lightReady,mirror,energy,roundRoof;
+ uniform sampler2D glaze,irradiance,wave;
+ out vec4 outColor;
+ float sat(float a){return clamp(a,0.,1.);}
+ float hash2(vec2 q){
+  vec3 g=fract(vec3(q.xyx)*vec3(.1031,.103,.0973));
+  g+=dot(g,g.yzx+33.33);
+  return fract((g.x+g.y)*g.z);
+ }
+ // Estimate the length of the camera ray inside the shaft of daylight.
+ float beam(vec3 dir,float len){
+   vec2 q=P.xy+sun.xy*(ceiling-P.z)-sky.xy;
+   vec2 d=dir.xy-sun.xy*dir.z;
+   vec2 a=(q-sky.zw)/(d+.00001),b=(q+sky.zw)/(d+.00001);
+   vec2 lo=min(a,b),hi=max(a,b);
+   return max(0.,min(min(hi.x,hi.y),len)-max(max(lo.x,lo.y),0.));
+ }
+ void main(){
+   if(mirror>.5&&P.z<-.002)discard;
+   float dist=length(V);
+   vec3 D=V/dist,n=normalize(N);
+   vec2 grid=U*5.;
+   vec2 fw=max(fwidth(grid),vec2(.0001)),q=fract(grid)-.5;
+   vec2 edge=vec2(.5)-abs(q);
+   vec2 join=1.-smoothstep(vec2(.006)-fw*.55,vec2(.012)+fw*.55,edge);
+   join*=1.-smoothstep(.26,.91,fw);
+   float grout=max(join.x,join.y);
+   vec2 grad=sign(q)*(1.-smoothstep(vec2(.006),.039+fw*.34,edge))*(1.-smoothstep(.08,.5,fw));
+   vec2 bump=(texture(glaze,U*.87).rg-.5)*.53+grad*.135;
+   vec3 tangent=abs(n.z)>.91?vec3(1,0,0):normalize(cross(vec3(0,0,1),n));
+   vec3 normal=normalize(n+tangent*bump.x+cross(n,tangent)*bump.y);
+   vec3 reflected=reflect(D,normal);
+   vec3 light=texture(irradiance,L).rgb;
+   vec3 toward=vec3(sky.xy,ceiling)-P;
+   float radial=length(toward.xy/sky.zw);
+   vec2 proj=(P.xy+sun.xy*(ceiling-P.z)-sky.xy)/sky.zw;
+   float mask=1.-smoothstep(.96,1.,mix(max(abs(proj.x),abs(proj.y)),length(proj),roundRoof));
+   light=mix(vec3(mask*max(dot(n,normalize(sun)),0.),.5/(1.+radial*.4),.72),light,lightReady);
+   float ao=light.b,skyLight=light.g*light.g;
+   float strength=light.r*smoothstep(.005,.38,light.r)*(.21+.79*mask);
+   vec3 bounce=mix(vec3(.33,.49,.53),vec3(.83,.92,.94),smoothstep(-.3,4.5,P.z+n.z*1.6));
+   vec3 color=bounce*(.052+.43*ao)*(.47+.74/(1.+radial*.53))*ao;
+   color+=vec3(.79,.95,1.08)*skyLight*2.18;
+   color+=vec3(1.1,1.02,.87)*strength*3.95;
+   vec2 ca=P.xy-P.zz*vec2(.32,.24)+P.z*vec2(n.y,n.x)*.65;
+   float a=texture(wave,ca*.14+vec2(.019,-.024)*time).b;
+   float b=texture(wave,ca.yx*.18+vec2(-.015,.026)*time).b;
+   float shimmer=pow(max(0.,a+b),2.);
+   color+=vec3(.32,.89,.97)*shimmer*(.082+.55*strength+.71*skyLight)*exp(-abs(P.z)*.68);
+   float variation=hash2(floor(grid))-.5;
+   color*=(1.+variation*.061*(1.-smoothstep(.17,.7,max(fw.x,fw.y))))*(1.-grout*.64)*energy;
+   // Reflected skylight on the glaze, widened at grazing angles.
+   vec2 spec=(P.xy+reflected.xy*max(.01,ceiling-P.z)/max(.01,reflected.z)-sky.xy)/sky.zw;
+   float lobe=mix(max(abs(spec.x),abs(spec.y)),length(spec),roundRoof);
+   float fres=pow(1.-sat(-dot(normal,D)),4.);
+   color+=vec3(.84,.97,1.)*(.1+fres*.9)*(1.-smoothstep(.72,1.28,lobe))*smoothstep(.01,.18,reflected.z)*(1.-grout)*energy;
+   color+=vec3(.14,.61,.64)*ao*max(0.,-reflected.z)*.15*energy;
+   float cone=smoothstep(.87,.97,dot(D,axis));
+   color+=lamp*vec3(.95,1.,1.09)*(.085+cone)*max(0.,-dot(n,D))*12./(.82+dist*dist);
+   if(K==1.)color=vec3(5.,6.,6.3)*energy;
+
+   if(P.z<0.)color*=mix(vec3(.93,1.02,1.),vec3(.07,.51,.52),1.-exp(P.z*.4));
+   vec3 film=sqrt(max(vec3(0.),1.-exp(-color*1.22)));
+   float air=1.-exp(-.014*beam(D,dist)*energy);
+   vec3 fog=mix(vec3(.036,.092,.105),vec3(.63,.76,.78),min(1.,energy));
+   film=mix(film,vec3(.98,1.,.96),air);
+   film=mix(film,fog,smoothstep(14.,43.,dist)*.91);
+   outColor=vec4(film,.5+sign(P.z)*sqrt(abs(P.z))*.12);
+ }`;
+ const composite=`#version 300 es
+ precision highp float;
+ in vec2 tc;
+ uniform vec3 eye,side,up,ahead,ring,previous;
+ uniform vec2 zoom;
+ uniform float time,energy;
+ uniform sampler2D world,reflection,wave;
+ out vec4 color;
+ vec2 wake(vec2 p,vec3 origin){
+   vec2 delta=p-origin.xy;
+   float d=length(delta),r=d-origin.z*1.36;
+   return delta/max(.05,d)*cos(37.*r)*exp(-abs(r)*6.-origin.z*1.45)*.066;
+ }
+ void main(){
+   vec2 ndc=(tc*2.-1.)/zoom;
+   vec3 ray=normalize(ahead+side*ndc.x+up*ndc.y);
+   vec4 opaque=texture(world,tc);
+   vec3 col=opaque.rgb;
+   float h=opaque.a-.5;
+   float z=h*abs(h)*69.444;
+   float len=min(44.,abs((z-eye.z)/(ray.z+.00001)));
+   vec3 sea=vec3(.018,.397,.43)*sqrt(energy);
+   if(eye.z*z<0.&&eye.z*ray.z<0.){
+    float dist=abs(eye.z/ray.z);
+    vec2 point=eye.xy+ray.xy*dist;
+    vec2 p=point*.145;
+    vec2 g=texture(wave,p+time*vec2(.012,.023)).rg-.5;
+    vec2 g2=texture(wave,p.yx*1.69+time*vec2(-.023,.012)).gr-.5;
+    vec2 slope=(g*.114+g2*.066+wake(point,ring)+wake(point,previous))/(1.+dist*.042);
+    vec3 n=normalize(vec3(slope,1.));
+    vec2 jitter=vec2(dot(side.xy,slope),dot(ray.xy,slope)+dot(up.xy,slope)*.7);
+    vec2 offset=jitter*vec2(.72,.66)*(1.-exp(-abs(z)*2.));
+    vec4 bottom=texture(world,tc-offset*.6+vec2(0.,-ray.z*.026));
+    if((bottom.a-.5)*eye.z>0.)bottom=opaque;
+    float waterLength=max(0.,len-dist);
+    if(eye.z>0.){
+     vec3 mirror=texture(reflection,tc+offset).rgb;
+     vec3 attenuation=exp(-vec3(.78,.235,.213)*waterLength);
+     vec3 trans=mix(sea,bottom.rgb*vec3(.88,1.,1.),attenuation);
+     float fres=.041+.959*pow(1.-clamp(-dot(ray,n),0.,1.),3.62);
+     col=mix(trans,mirror,fres);
+     col+=vec3(.85,.97,1.)*max(0.,mirror.r-.88)*(.83+fres);
+    }else{
+     float window=smoothstep(.59,.704,abs(dot(ray,n)));
+     col=mix(sea*1.14,bottom.rgb,window);len=dist;
+    }
+   }
+   if(eye.z<0.){
+    vec3 trans=exp(-vec3(.41,.144,.13)*len);
+    col=mix(sea*exp(eye.z*.087),col*vec3(.79,.99,1.),trans);
+   }
+   float shine=smoothstep(.77,1.,dot(col,vec3(.27,.57,.16)));
+   color=vec4(col,shine*.54);
+ }`;
+ let rooms,building,liquid,world,reflection,readyLight=0;
+ let ripple=[0,0,-99],prev=[0,0,-99],drip=0;
+ const path=(key,mime)=>assets[key]?'data:'+mime+';base64,'+assets[key]:'./assets/'+key+(mime==='image/jpeg'?'.jpg':'.mp3');
+ const lite=()=>typeof liteMode!=='undefined'&&liteMode;
+ function surface(name,i,clamped=false){
+   const tex=makeTex(i,clamped?gl.CLAMP_TO_EDGE:gl.REPEAT);
+   gl.texImage2D(T,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,51,255]));
+   const image=new Image();
+   image.onload=()=>{
+    bind(tex,i);gl.texImage2D(T,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    if(!clamped){gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
+    else readyLight=1;
+   };
+   image.src=path(name,'image/jpeg')
+ }
+ function init(){
+  if(rooms)return;
+  building=program(vertex,tiles);liquid=program(fullscreen,composite);
+  sampler(building,'glaze',7);sampler(building,'irradiance',8);sampler(building,'wave',9);
+  sampler(liquid,'world',10);sampler(liquid,'reflection',11);sampler(liquid,'wave',9);
+  surface('wave37',9);surface('glaze37',7);surface('light37',8,true);
+  world=makeTarget(true);reflection=makeTarget(true);
+  const model=poolArchitecture();rooms=model.rooms;
+  for(const r of rooms){
+   const buf=new Float32Array(r.faces.length*6*11);let n=0;
+   for(const f of r.faces){
+    const [x,y,w,h]=f.lm;
+    for(const j of [0,1,2,2,3,0]){
+     const a=(x+.5+((j===1||j===2)?w-1:0))/model.side,b=(y+.5+(j>=2?h-1:0))/model.side;
+     buf.set(f.p[j],n);buf.set(f.n[j],n+3);buf.set(f.uv[j],n+6);
+     buf[n+8]=a;buf[n+9]=b;buf[n+10]=f.k;n+=11
+    }
+   }
+   r.count=n/11;delete r.faces;
+   r.mesh=gl.createVertexArray();gl.bindVertexArray(r.mesh);
+   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+   for(const [i,[l,o]] of [[3,0],[3,3],[2,6],[2,8],[1,10]].entries()){
+    gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,l,gl.FLOAT,false,44,o*4)
+   }
+  }
+  gl.bindVertexArray(null)
+ }
+ const hand={'0,0':0,'0,1':1,'1,0':3,'0,-1':4,'-1,0':2,'0,2':8,'-1,1':7,'1,1':9,'-1,-1':5,'1,-1':6};
+ function cell(i,j){
+  const fixed=hand[i+','+j],u=hash(i+318,j-144);
+  return {i,j,r:rooms[fixed??(1+(u>>>5)%9)],rot:matrices[fixed===undefined?(u%8):0]}
+ }
+ const index=x=>Math.floor((x+12)/24);
+ function render(cam,t){
+  init();
+  const {x,y,yaw,pitch,roll}=cam,z=Math.abs(cam.z)<.015?(cam.z<0?-.015:.015):cam.z,ix=index(x),iy=index(y),X=ix*24,Y=iy*24;
+  const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),s=Math.sin(pitch);
+  const right=[a,-b,0],vertical=[-b*s,-a*s,c],forward=[b*c,a*c,s];
+  const side=add(mul(right,Math.cos(roll)),mul(vertical,Math.sin(roll)));
+  const up=sub(mul(vertical,Math.cos(roll)),mul(right,Math.sin(roll)));
+  const aspect=canvas.height/canvas.width,zm=(.913-.402*opts.lens)*Math.max(1,aspect/.76);
+  const low=lite()||!opts.hq;
+  function view(shader,flip){
+   gl.useProgram(shader.p);
+   gl.uniform3f(shader.eye,x-X,y-Y,z*flip);gl.uniform2f(shader.zoom,zm,zm/aspect);
+   for(const [slot,q] of [[shader.side,side],[shader.up,up],[shader.ahead,forward]])gl.uniform3f(slot,q[0],q[1],q[2]*flip);
+   gl.uniform1f(shader.time,t%8192)
+  }
+  const pieces=[];
+  const fov=Math.atan(1/zm)+Math.abs(pitch)*.85+.08;
+  for(let i=ix-2;i<=ix+2;i++)for(let j=iy-2;j<=iy+2;j++){
+   const dx=i*24-x,dy=j*24-y,d=dx*dx+dy*dy;
+   if(d>(low?39:49)**2||(dx*b+dy*a+17)*c+Math.abs(s)*19<0)continue;
+   // Cull whole rooms through their 4.8m openings, including their mirrored images.
+   if(i!==ix||j!==iy){
+    if(Math.abs(i-ix)+Math.abs(j-iy)>2)continue;
+    const visible=(u,v)=>{
+     const len=Math.hypot(u,v);
+     return len<=2.6||Math.abs(wrap(Math.atan2(u,v)-yaw))<fov+Math.asin(2.6/len)
+    };
+    if(!(i!==ix&&visible(dx-Math.sign(i-ix)*12,dy))&&
+       !(j!==iy&&visible(dx,dy-Math.sign(j-iy)*12)))continue;
+   }
+   pieces.push({...cell(i,j),d})
+  }
+  pieces.sort((p,q)=>p.d-q.d);
+  const strength=pieces[0].r.sky[5];
+  function opaque(target,flip,factor){
+   const w=Math.max(1,Math.round(scene.w*factor)),h=Math.max(1,Math.round(scene.h*factor));
+   if(target.w!==w||target.h!==h)target.size(w,h);
+   target.use();gl.enable(gl.DEPTH_TEST);
+   gl.clearColor(.31,.45,.47,.5);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   const p=building;
+   view(p,flip);
+   gl.uniform1f(p.mirror,flip<0?1:0);gl.uniform1f(p.lightReady,readyLight);
+   gl.uniform1f(p.lamp,cam.torch?1:0);gl.uniform3f(p.sun,-.57,.41,1);
+   for(const {i,j,r,rot,d} of pieces){
+    if(flip<0&&d>34*34)continue;
+    const [A,B,C,D]=rot,[h,l,m,w,v,power]=r.sky;
+    gl.uniformMatrix2fv(p.rot,false,rot);
+    gl.uniform3f(p.axis,A*forward[0]+B*forward[1],C*forward[0]+D*forward[1],s*flip);
+    gl.uniform2f(p.origin,i*24-X,j*24-Y);
+    gl.uniform1f(p.ceiling,r.id===3?14:h+1);gl.uniform1f(p.roundRoof,r.id===3?1:0);
+    gl.uniform4f(p.sky,l,m,w,v);gl.uniform1f(p.energy,power);
+    gl.bindVertexArray(r.mesh);gl.drawArrays(gl.TRIANGLES,0,r.count)
+   }
+  }
+  if(z>=0||!reflection.w)opaque(reflection,-1,low?.31:touch?.42:.58);
+  opaque(world,1,1);
+  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+  scene.use();view(liquid,1);bind(world.tex,10);bind(reflection.tex,11);
+  gl.uniform1f(liquid.energy,strength);
+  for(const [slot,r] of [[liquid.ring,ripple],[liquid.previous,prev]])gl.uniform3f(slot,r[0]-X,r[1]-Y,Math.max(0,elapsed-r[2]));
+  gl.drawArrays(gl.TRIANGLES,0,3)
+ }
+ function inspect(x,y,z){
+  init();
+  const {i,j,r,rot}=cell(index(x),index(y)),dx=x-i*24,dy=y-j*24;
+  const [a,b,c,d]=rot,u=a*dx+b*dy,v=c*dx+d*dy;
+  const abs=Math.abs,U=abs(u),V=abs(v);
+  let floor=U<r.R&&V<r.B?r.deep:r.R?-.4:r.deep,roof=100,wall=false;
+  for(const [x,y,X,Y,l,h] of r.blocks)if(u>x-.23&&u<X+.23&&v>y-.23&&v<Y+.23&&z>l-.16&&z<h+.18)wall=true;
+  for(const [x,y,R,l,h] of r.drums)if((u-x)**2+(v-y)**2<(R+.23)**2&&z>l-.19&&z<h+.18)wall=true;
+  for(const [x,y,X,Y,h] of r.rises)if(u>=x&&u<=X&&v>=y&&v<=Y)floor=Math.max(floor,h);
+  if(r.id===3)floor=Math.max(floor,.6-.2*Math.ceil(Math.max(0,Math.hypot(u,v)-2.22)/.52));
+  if(r.id===7&&Math.hypot(u,v)<4){
+   const angle=(Math.atan2(v,u)+Math.PI*2)%(Math.PI*2);
+   for(const [a,b,h] of r.spiral)if((angle>=a&&angle<b)||(angle+Math.PI*2>=a&&angle+Math.PI*2<b)){
+    if(z>h+.64)floor=Math.max(floor,h);else roof=Math.min(roof,h-.4)
+   }
+  }
+  // Submerged arches have a curved underside. Stop a diver before hitting the lintel.
+  if(r.id===9||r.id===6){
+   const well=r.id===6;
+   const t=well?U:Math.abs(u-5.6*Math.round(u/5.6)),w=well?3:2.4;
+   if((well?Math.abs(V-3.1)<.53:Math.min(V,Math.abs(V-5.2))<.63)&&t<w){
+    for(const h of well?[-8,-4.4,-1]:[-.8]){
+     const bottom=h-3.2+Math.sqrt(w*w-t*t);
+     if(z>=h+.16)floor=Math.max(floor,h);
+     else if(z<=bottom-.16)roof=Math.min(roof,bottom);
+     else wall=true
+    }
+   }
+  }
+  return {floor,roof,wall,id:r.id}
+ }
+ function blockedAt(x,y,p){
+  const q=inspect(x,y,p.z);
+  return q.wall||q.roof<p.z+.17||q.floor>p.z-(p.z<0?.16:.27)
+ }
+ function vertical(p,dt){
+  const q=inspect(p.x,p.y,p.z);
+  const swim=q.floor<-1.32;
+  const down=state.KeyC||state.ControlLeft,up=state.Space;
+  const target=Math.max(.235,1.59+q.floor);
+  const was=p.z<0;
+  if(swim&&(down||up||p.z<0)){
+   p.z=clamp(p.z+dt*(up?2.4:down?-1.68:.08),q.floor+.28,Math.min(q.roof-.26,target))
+  }else{
+   const delta=target-p.z;
+   p.z+=clamp(delta*(1-Math.exp(-dt*12)),-dt*4,dt*3.4);
+   p.z=Math.max(q.floor+.29,p.z)
+  }
+  drip=Math.max(0,drip-dt*.48);
+  if(was!==(p.z<0)){splash(p,1);if(was)drip=1}
+  soundUpdate(p,q);
+  return swim
+ }
+ function splash(p,level=0){
+  prev=ripple;ripple=[p.x,p.y,elapsed];
+  const q=inspect(p.x,p.y,p.z);
+  if(level)play('surf37',3.28,1.3,.93,.84);
+  else if(q.floor>=0)play('walk37',.3+Math.floor(Math.random()*5)*.58,.48,.48,1);
+  else play('surf37',[.485,1.31,3.29,5.61,7.81,10.29][Math.floor(Math.random()*6)],q.floor<-1.32?.85:.48,q.floor<-1.32?.43:.29,q.floor<-1.32?.71:1.13)
+ }
+
+ let filter,space,bed,mix,echo,next=0;
+ const audioData={};
+ function startAudio(){
+  if(!ctx||mix)return;
+  mix=ctx.createGain();filter=ctx.createBiquadFilter();filter.type='lowpass';
+  space=ctx.createConvolver();echo=ctx.createGain();echo.gain.value=.44;
+  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.9),ctx.sampleRate);
+  for(let j=0;j<2;j++){
+   const s=ir.getChannelData(j);
+   for(let k=0;k<s.length;k++)s[k]=(Math.random()*2-1)*Math.exp(-7*k/s.length)*(k>ctx.sampleRate*.034?1:0)
+  }
+  space.buffer=ir;
+  mix.connect(filter);mix.connect(space);space.connect(echo);echo.connect(filter);filter.connect(bus);
+  bed=ctx.createGain();bed.gain.value=.09;bed.connect(mix);
+  for(const key of ['pool37','surf37','walk37']){
+   fetch(path(key,'audio/mpeg')).then(r=>r.arrayBuffer()).then(raw=>ctx.decodeAudioData(raw)).then(buf=>{
+    audioData[key]=buf;
+    if(key==='pool37'){
+     for(const [rate,offset] of [[.59,1.5],[.81,6.6]]){
+      const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.playbackRate.value=rate;
+      src.connect(bed);src.start(0,offset)
+     }
+    }
+   }).catch(()=>{})
+  }
+ }
+ function play(key,offset,duration,volume,rate,pan=0){
+  if(!ctx||!audioData[key])return;
+  const source=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner(),now=ctx.currentTime;
+  source.buffer=audioData[key];source.playbackRate.value=rate*(.94+.12*Math.random());
+  p.pan.value=pan;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(volume,now+.028);
+  g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  source.connect(p);p.connect(g);g.connect(mix);source.start(now,offset);source.stop(now+duration)
+ }
+ function soundUpdate(p,q){
+  if(!ctx)return;
+  startAudio();
+  const now=ctx.currentTime;
+  filter.frequency.setTargetAtTime(p.z<0?390:9220,now,.12);
+  mix.gain.setTargetAtTime(1,now,.17);
+  echo.gain.setTargetAtTime([3,6,7,8].includes(q.id)?.8:.43,now,.3);
+  bed.gain.setTargetAtTime((.1+.09*Math.sin(elapsed*.22))*(p.z<0?1.9:1),now,.4);
+  if(elapsed>next){next=elapsed+13+Math.random()*24;play('pool37',3.6,3.8,.42,.66,Math.random()*2-1)}
+ }
+ function approach(distance){
+  if(!ctx||(!mix&&distance>5.5))return;
+  startAudio();
+  filter.frequency.setTargetAtTime(1190,ctx.currentTime,.25);
+  mix.gain.setTargetAtTime(clamp(1-distance/5.5,0,1),ctx.currentTime,.17);
+  bed.gain.setTargetAtTime(.38,ctx.currentTime,.21)
+ }
+ function silence(){if(ctx&&mix)mix.gain.setTargetAtTime(0,ctx.currentTime,.07)}
+ function enter(){init();startAudio();drip=0;
+  if(ctx&&mix)mix.gain.setTargetAtTime(1,ctx.currentTime,.06);
+  next=elapsed+10;prev=ripple=[0,0,-99]}
+ return {render,inspect,blockedAt,vertical,splash,enter,silence,approach,surface(){drip=1},get wet(){return drip}}
+})();
 
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const keyname='l0wander-v1-',read=k=>{try{return JSON.parse(localStorage.getItem(keyname+k))}catch{return null}},write=(k,v)=>{try{localStorage.setItem(keyname+k,JSON.stringify(v))}catch{}};
@@ -516,6 +1141,8 @@ if(!controlsMode.includes(opts.input))opts.input='auto';
 let touch=opts.input==='touch'||(opts.input==='auto'&&lastTouch);
 let lockPending=false,lockFailed=false,lockTimer=0;
 const initial=()=>({x:6.38,y:3.82,z:1.59,yaw:.16,pitch:-.08,roll:0,torch:false});
+let passage=null,arrival=-10;
+const poolSpawn=()=>({level:37,x:-.92,y:-7.8,z:1.19,yaw:.115,pitch:-.094,roll:0,torch:false});
 let player=initial(),walked=0,staticBurst=0,elapsed=0,saved=read('run'),mode='title',resumeMode='title',ready=false;
 let state={},vX=0,vY=0,gait=0,sway=0,moveX=0,moveY=0,lookId,stickId;
 let lastSave=0,hasLock=false,timer=0,menuClock=0;
@@ -684,7 +1311,7 @@ function audio(){
  ctx=new AudioContext();bus=ctx.createGain();bus.connect(ctx.destination);finder.hook(ctx,bus);bus.gain.value=opts.volume;
  fetch('./assets/hum.mp3?v=2').then(a=>a.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(buffer=>{
    roomTone=ctx.createBufferSource();roomTone.buffer=buffer;roomTone.loop=true;
-   humGain=ctx.createGain();roomTone.connect(humGain);humGain.connect(bus);roomTone.start()
+   humGain=ctx.createGain();humGain.gain.value=player.level===37?0:.76;roomTone.connect(humGain);humGain.connect(bus);roomTone.start()
  }).catch(()=>{});
  fetch('./assets/steps.mp3?v=2').then(a=>a.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>stepClips=b).catch(()=>{});
 }
@@ -705,23 +1332,56 @@ function foot(i,speed){
 }
 function textIfChanged(id,v){if($(id).textContent!==v)$(id).textContent=v}
 function flashlight(){player.torch=!player.torch;finder.focus();beep(215,.075,.054,0,65)}
+function syncLayer(){
+ const wet=player.level===37;
+ $('swim').hidden=!wet;$('signal').hidden=true;
+ $('fade').style.opacity=0;
+ if(wet)pool.enter();else {pool.silence();stream(player.x,player.y)}
+ if(humGain)humGain.gain.setTargetAtTime(wet?0:.72,ctx.currentTime,.07);
+ arrival=elapsed
+}
+function crossing(dt){
+ const q=passage;
+ q.t+=dt;elapsed+=dt;staticBurst=Math.max(0,staticBurst-dt);
+ if(!q.changed&&q.t>=.98){
+  q.changed=true;player=poolSpawn();clearMovement();syncLayer();
+  save();finder.focus();pool.splash(player,1)
+ }
+ const f=clamp(q.t/.98,0,1),k=clamp((q.t-.98)/1.82,0,1);
+ const cam={...player};
+ if(!q.changed){
+  cam.pitch=cam.pitch*(1-f)-1.07*f*f;cam.roll+=f*f*.18;
+  cam.z=1.59-1.55*f*f;staticBurst=.24*f*f;
+  if(humGain)humGain.gain.setTargetAtTime(.6*(1-f),ctx.currentTime,.08)
+ }else{
+  const rise=k*k*(3-2*k);
+  cam.z=-.33+1.52*rise;cam.pitch+=.25*(1-rise);cam.roll=-.09*(1-rise);
+  if(k>.298&&!q.surfaced){q.surfaced=true;pool.surface()}
+ }
+ $('fade').style.opacity=clamp(1-Math.abs(q.t-.98)/.32,0,1);
+ if(q.t>2.8)passage=null;
+ return cam
+}
 function motion(dt){
- const p=player;stream(p.x,p.y);
+ if(passage)return crossing(dt);
+ const p=player,wet=p.level===37;
+ if(!wet)stream(p.x,p.y);
+ const swimming=wet&&pool.vertical(p,dt);
  p.yaw+=((state.ArrowRight?1:0)-(state.ArrowLeft?1:0))*dt*1.75*opts.sense;
  p.pitch=clamp(p.pitch+((state.ArrowUp?1:0)-(state.ArrowDown?1:0))*dt*1.25,-1.28,1.28);
  let f=(state.KeyW?1:0)-(state.KeyS?1:0)-moveY,r=(state.KeyD?1:0)-(state.KeyA?1:0)+moveX;
- const m=Math.max(1,Math.hypot(f,r)),speed=state.ShiftLeft||state.ShiftRight||Math.hypot(moveX,moveY)>.86?3.64:1.69;
+ const m=Math.max(1,Math.hypot(f,r)),speed=(state.ShiftLeft||state.ShiftRight||Math.hypot(moveX,moveY)>.86?3.64:1.69)*(wet?(swimming?.66:.82):1);
  const a=Math.sin(p.yaw),b=Math.cos(p.yaw),ease=1-Math.exp(-dt*13);
  vX+=((a*f+b*r)*speed/m-vX)*ease;vY+=((b*f-a*r)*speed/m-vY)*ease;
  const x0=p.x,y0=p.y,steps=Math.ceil(dt*speed/.072);
  for(let i=0;i<steps;i++){
   let x=p.x+vX*dt/steps,y=p.y+vY*dt/steps;
-  if(!blocked(x,p.y))p.x=x;
-  if(!blocked(p.x,y))p.y=y
+  if(!(wet?pool.blockedAt(x,p.y,p):blocked(x,p.y)))p.x=x;
+  if(!(wet?pool.blockedAt(p.x,y,p):blocked(p.x,y)))p.y=y
  }
  const distance=Math.hypot(p.x-x0,p.y-y0),rate=distance/Math.max(dt,.0001);
- const prev=gait;gait+=distance/(.84+Math.max(0,rate-1.6)*.18);
- if(Math.floor(prev)!==Math.floor(gait))foot(Math.floor(gait),rate);
+ const prev=gait;gait+=distance/(swimming?1.64:.84+Math.max(0,rate-1.6)*.18);
+ if(Math.floor(prev)!==Math.floor(gait)){if(wet)pool.splash(p);else foot(Math.floor(gait),rate)}
  sway+=(Math.min(1.47,rate/1.63)-sway)*ease;
  elapsed+=dt;staticBurst=Math.max(0,staticBurst-dt*1.9);
  walked+=distance;
@@ -730,10 +1390,24 @@ function motion(dt){
  const hint=hasLock?(elapsed<6?'WASD 移动　 Shift 快跑　 F 手电筒　 Esc 暂停':''):
    !canvas.requestPointerLock?'拖动或用方向键转向　 Esc 暂停':
    lockFailed?'点击画面重试锁定鼠标，也可按住拖动转向':'点击画面锁定鼠标　 Esc 暂停';
- textIfChanged('tip',touch||lockPending?'':hint);
- if(humGain)humGain.gain.setTargetAtTime(.77+.18*Math.sin(p.x*1.85+p.y*1.5)+.12*Math.cos(p.y*2),ctx.currentTime,.16);
- const phase=gait*Math.PI,amount=opts.bob*sway,off=.035*Math.sin(phase)*amount;
- return {...p,x:p.x+b*off,y:p.y-a*off,z:1.59+opts.bob*.005*Math.sin(elapsed*2.2)-.029*Math.cos(phase*2)*amount,
+ let distanceToWater=Infinity;
+ if(!wet){
+  for(const [x,y] of pools0)distanceToWater=Math.min(distanceToWater,Math.hypot(p.x-x,p.y-y));
+  pool.approach(distanceToWater);
+  if(distanceToWater<.72&&distance>.00001){
+   passage={t:0,changed:false};clearMovement()
+  }
+ }
+ const warn=!wet&&distanceToWater<3.55&&!passage;
+ const intro=wet&&elapsed-arrival<5;
+ $('signal').hidden=!(warn||intro);
+ if(warn)textIfChanged('signal','异常积水　/　走入中心后无法返回');
+ if(intro)textIfChanged('signal','LEVEL 37　/　崇高');
+ const localHint=wet&&elapsed-arrival<8?'C 下潜　空格上浮　 F 手电筒　 Esc 暂停':hint;
+ textIfChanged('tip',touch||lockPending||warn?'':localHint);
+ if(humGain)humGain.gain.setTargetAtTime(wet?0:.77+.18*Math.sin(p.x*1.85+p.y*1.5)+.12*Math.cos(p.y*2),ctx.currentTime,.16);
+ const phase=gait*Math.PI,amount=opts.bob*sway*(swimming?.48:1),off=.035*Math.sin(phase)*amount;
+ return {...p,x:p.x+b*off,y:p.y-a*off,z:p.z+opts.bob*(swimming&&p.z>.1?.026:.005)*Math.sin(elapsed*2.2)-.029*Math.cos(phase*2)*amount,
    pitch:p.pitch+.007*Math.sin(phase*2-1)*amount,roll:.011*Math.sin(phase+.26)*amount,yaw:p.yaw+.006*Math.sin(phase+.92)*amount}
 }
 function clearMovement(){
@@ -785,10 +1459,10 @@ function start(){
  const paused=mode==='pause';mode='live';hasLock= document.pointerLockElement===canvas;lockFailed=false;
  $('menu').hidden=$('panel').hidden=true;$('play').hidden=false;
  document.body.classList.add('live');$('mobile').hidden=!touch;
- lastSave=elapsed;stream(player.x,player.y);
+ lastSave=elapsed;
  clearMovement();lock();try{audio()}catch{ctx=null}
  if(!paused){
-   staticBurst=.52;beep(960,.12)
+   syncLayer();staticBurst=.52;beep(960,.12)
  }
  finder.focus();timer=sampleStart=performance.now();frames=0
 }
@@ -799,10 +1473,12 @@ function menu(m){
  mode=m;clearMovement();unlock();
  $('menu').hidden=false;$('panel').hidden=$('play').hidden=true;
  document.body.classList.remove('live');
+ const wet=(m==='pause'?player:saved?.player)?.level===37;
+ $('layer').textContent=wet?'LEVEL 37':'LEVEL 0';
  $('start').textContent=m==='pause'?'继续探索':saved?'读取进度':'开始探索';
- $('kicker').textContent=m==='pause'?'暂停　/　PAUSE':'后室　/　THE BACKROOMS';
- $('summary').hidden=m==='title'&&!saved;
- $('summary').textContent='已探索　'+meters(m==='pause'?walked:saved?.walked||0)+'　·　'+stamp(m==='pause'?elapsed:saved?.elapsed||0).slice(0,8);
+ $('kicker').textContent=m==='pause'?'暂停　/　PAUSE':'后室档案　/　BETA v0.2';
+ $('summary').hidden=false;
+ $('summary').textContent=m==='title'&&!saved?'沿积水单向切入崇高　·　LEVEL 37':'已探索　'+meters(m==='pause'?walked:saved?.walked||0)+'　·　'+stamp(m==='pause'?elapsed:saved?.elapsed||0).slice(0,8);
  $('reset').hidden=!saved&&m!=='pause';
  $('reset').textContent='重新开始';
 
@@ -810,9 +1486,13 @@ function menu(m){
 }
 function pause(){
  if(mode!=='live')return;
- save();menu('pause');if(ctx)ctx.suspend()
+ passage=null;$('fade').style.opacity=0;save();menu('pause');if(ctx)ctx.suspend()
 }
 $('start').onclick=start;
+for(const [id,key] of [['dive','KeyC'],['rise','Space']]){
+ const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);state[key]=true};
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{state[key]=false}
+}
 $('reset').onclick=()=>{
  if($('reset').textContent==='重新开始'){$('reset').textContent='确认清除进度并重开？';return}
  saved=null;write('run',null);mode='title';start()
@@ -929,7 +1609,7 @@ function frame(now){
    staticBurst=0;
    if(mode==='title'||mode==='panel'&&resumeMode!=='pause'){
     menuClock+=dt;
-    cam={x:9.74,y:10.72,z:1.594+.007*Math.sin(menuClock*.7),yaw:1.224+.042*Math.sin(menuClock*.21),pitch:-.035+.014*Math.cos(menuClock*.28),roll:.012}
+    cam=saved?.player?.level===37?{...poolSpawn(),yaw:.12+.045*Math.sin(menuClock*.19)}:{x:9.74,y:10.72,z:1.594+.007*Math.sin(menuClock*.7),yaw:1.224+.042*Math.sin(menuClock*.21),pitch:-.035+.014*Math.cos(menuClock*.28),roll:.012}
    }
  }
  draw(cam,now*.001);finder.update(now)
