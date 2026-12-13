@@ -148,7 +148,15 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 #panel:has(#tape37:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
 #panel #tape37{overflow-y:auto;scrollbar-width:thin;touch-action:pan-y;padding-right:.5em;overscroll-behavior:contain}
 #panel:has(#tape37:not([hidden])) #back{align-self:flex-start;flex-shrink:0;background:var(--ivory);padding:0 .68em;border:1px solid #7a402680}
-#enableSound{pointer-events:auto;position:absolute;z-index:5;left:50%;top:18%;transform:translateX(-50%);background:#121712cf;color:white;padding:12px 18px;border:1px solid #fef7dc80;white-space:nowrap}</style></head>
+#enableSound{pointer-events:auto;position:absolute;z-index:5;left:50%;top:18%;transform:translateX(-50%);background:#121712cf;color:white;padding:12px 18px;border:1px solid #fef7dc80;white-space:nowrap}#backupMeter{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);width:min(214px,52vw,43vh);border:2px solid #29251e;border-radius:8px;background:linear-gradient(147deg,#797361,#353529 74%,#48463a);box-shadow:inset 0 2px 1px #e6d2a54d,0 4px 18px #0009;padding:7px 8px 3px;pointer-events:none;transition:top .2s,width .2s}
+#backupMeter.raised{top:48%;width:min(380px,77vw,74vh)}
+.rxGlass{border:3px solid #262419;border-radius:4px;position:relative;overflow:hidden}
+#rxScale{position:static;display:block;width:100%;height:auto;aspect-ratio:64/31}
+#rxPointer{position:absolute;top:27%;bottom:-13.23%;left:49.63%;width:.74%;background:#a62011;transform-origin:50% 100%;box-shadow:1px 1px 2px #1e100996;clip-path:polygon(50% 0,100% 8%,100% 37%,0 37%,0 8%)}
+.rxLabel{text-align:center;color:#ebdfbd;font:600 10px/1.65 var(--mono),monospace;letter-spacing:.08em}
+#interactions:has(#power:not([hidden])){max-width:96vw;justify-content:center;align-items:center;flex-wrap:wrap;width:max-content}
+@media(max-width:530px){#interactions:has(#power:not([hidden])){bottom:max(12%,calc(7% + 35px),env(safe-area-inset-bottom));gap:.34em}#interactions:has(#power:not([hidden])) button{padding:.55em .63em}}
+</style></head>
 <body>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
 <div id="hud" aria-hidden="true">
@@ -182,7 +190,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  </div>
  <div id="help" hidden>
  <h2>操作说明</h2>
- <p>可在「相机与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 E 开门或阅读，R 拿取，Q 举到眼前或放低，G 收起或开启。手机点击互动按钮。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
+ <p>可在「相机与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 E 开门或阅读，R 拿取，Q 举到眼前或放低，G 收起或开启。手机点击互动按钮。模型加载期间可直接使用备用表盘。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
  <div id="keys">
  <div class="row">移动 / 快跑<kbd>W A S D　/　Shift</kbd></div>
  <div class="row">环顾四周<kbd>鼠标 / 方向键</kbd></div>
@@ -204,7 +212,11 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  </div>
  <button id="back">←　返回</button>
 </section>
-<div id="play" hidden><button id="enableSound" hidden>点击恢复声音</button><div id="interactions" hidden>
+<div id="play" hidden><div hidden id="backupMeter" aria-label="积水定位仪备用表盘">
+ <div class="rxGlass"><canvas id="rxScale" width="640" height="310"></canvas><i id="rxPointer"></i></div>
+ <div class="rxLabel">RX-37　·　备用表盘</div>
+</div>
+<button id="enableSound" hidden>点击恢复声音</button><div id="interactions" hidden>
  <button id="useDoor" hidden></button><button id="readDoc" hidden></button><button id="collect" hidden></button>
  <button id="inspect" hidden></button><button id="power" hidden></button>
 </div>
@@ -214,7 +226,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  <p>你进来的那扇门外还是 Level 0。可以在这里歇一会儿。我们在桌上留了一台定位仪，离开时记得带上。</p>
  <p>积水很少见。关掉手电，慢慢挪动视角。如果地毯上那片暗斑能映出头顶的灯管，先停下。</p>
  <h3>定位仪使用记录</h3>
- <p>回到走廊，举起表盘。红针偏左就向左转，偏右就向右转。指针回到中央的零刻度时，正前方就是最近的积水。下方的数字窗显示直线距离，单位为米。遇到隔墙请绕行。</p>
+ <p>举起表盘。房内按门外的位置估算，回到走廊后实时定位。红针偏左就向左转，偏右就向右转。指针回到中央的零刻度时，正前方就是最近的积水。下方的数字窗显示直线距离，单位为米。遇到隔墙请绕行。</p>
  <p class="danger">走进积水中心会沉入 Level 37「崇高」。目前没有返回记录。</p>
  <footer><span>交接后请将原件留在桌上。</span><button id="fold">合上文档</button></footer>
 </article>
@@ -260,4 +272,4 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-486c5c5da27776e.js" onerror="sceneError()"></script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}))</script></body></html>
+<script async src="./assets/archive-3655fed353ccebc.js" onerror="sceneError()"></script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}))</script></body></html>
