@@ -137,6 +137,16 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 @media(max-width:360px){#fieldReport header i{display:none}}
 #fieldReport{z-index:10}
 #play:has(#fieldReport:not([hidden])) #mobile{visibility:hidden}
+#tape37 small{font:600 .82em/1.6 var(--mono),sans-serif;color:#795036;letter-spacing:.065em;white-space:pre}
+#tape37 h2{margin:.15em 0 .8em;letter-spacing:.05em}
+#tape37 h3{font-size:.96em;margin:0 0 .48em;padding:.6em 0 .18em;border-top:1px solid #61452a55}
+#tape37 p{font-size:.93em;line-height:1.7}
+#tape37 .cue{border-left:2px solid #936243;padding-left:.8em;color:#734121}
+#tape37 div{padding:.48em 0 .1em;border-top:1px dotted #65482666}
+#tape37 div b{display:block;margin-top:.12em}
+#panel:has(#tape37:not([hidden])){display:flex;flex-direction:column;overflow:hidden}
+#panel #tape37{overflow-y:auto;scrollbar-width:thin;touch-action:pan-y;padding-right:.5em;overscroll-behavior:contain}
+#panel:has(#tape37:not([hidden])) #back{align-self:flex-start;flex-shrink:0;background:var(--ivory);padding:0 .68em;border:1px solid #7a402680}
 </style></head>
 <body>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
@@ -150,10 +160,10 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  <div class="kicker flex" id="kicker">后室　/　THE BACKROOMS</div>
  <h1 id="layer">LEVEL 0</h1>
  <div id="summary" hidden></div>
- <nav id="nav"><button id="start" class="sel">开始探索</button><button id="settings">相机与声音</button><button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
+ <nav id="nav"><button id="start" class="sel">开始探索</button><button id="review" hidden>探索记录</button><button id="settings">相机与声音</button><button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
 </section>
 <section id="panel" hidden>
- <div id="config">
+ <section id="tape37" hidden></section><div id="config">
  <h2>相机与声音</h2><div class="row">测试引导 · 寻找木门<button id="guide">已关闭</button></div>
  <div class="row">操作方式<button id="inputMode">自动识别　›</button></div>
  <label>渲染质量<button id="quality">高画质</button></label>
@@ -178,7 +188,7 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  <div class="row">暂停 / 返回<kbd>Esc</kbd></div>
  </div>
  <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑。右手滑动屏幕转向。深水中按住下潜或上浮。点击照明按钮开关手电筒。</p>
- <p>崇高里没有实体，也没有溺水倒计时。Level 0 到崇高的单向切入是本游戏的改编。</p>
+ <p>崇高里没有实体，也没有溺水倒计时。暂停后可查看「探索记录」。留意静止时的水面、拱廊里的声音和深水下的光线。异常事件为游戏改编。Level 0 到崇高的单向切入是本游戏的改编。</p>
  <details><summary>资料与素材</summary>
 <p>马尼拉房间改编自 Br Miller 与 Neptunium 的 <a href="https://backrooms-wiki.wikidot.com/manila-room">The Manila Room</a>（CC BY-SA 3.0）。仪表功能和 M.E.G. 文档为游戏改编。</p><p>模型及材质来自 Poly Haven（CC0），包括 <a href="https://polyhaven.com/a/dining_chair_02">Dining Chair 02</a>、<a href="https://polyhaven.com/a/binder_notebook">Binder Notebook</a>、<a href="https://polyhaven.com/a/retro_multimeter">Retro Multimeter</a> 和 <a href="https://polyhaven.com/a/american_walnut_veneer">American Walnut Veneer</a>。</p>
 <p>木材使用 Poly Haven 的 <a href="https://polyhaven.com/a/wood_floor">Wood Floor</a> 和 <a href="https://polyhaven.com/a/wood_table_001">Wood Table 001</a>。全指手套的网格、握姿和材质来自 <a href="https://github.com/GodotVR/godot-xr-tools/tree/master/addons/godot-xr-tools/hands">Godot XR Tools Hands</a>（Miodrag Sejic，CC0），皮革使用 Poly Haven 的 <a href="https://polyhaven.com/a/fabric_leather_02">Fabric Leather 02</a>（Rob Tuytel，CC0），另制袖口及握把。Level 0 墙纸参考 Bob Mazza 的 <a href="https://archive.org/details/backrooms-photos/807OREGON/DSC00161.jpg">2002 年 Oshkosh 原始照片</a>，在游戏内重新绘制。</p>
@@ -243,4 +253,4 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/manila-e29e7f4d58493b.js" onerror="sceneError()"></script></body></html>
+<script async src="./assets/manila-79b07e2c0c2b7c.js" onerror="sceneError()"></script></body></html>
