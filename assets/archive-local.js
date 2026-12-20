@@ -9234,7 +9234,141 @@ const circuit=(()=>{
 
 // p.z remains the layer's eye-height reference (steps, pool, courtyard).
 // Feet are relative to it. A landed player can stand on, or leave, a crate.
+const bindings=(()=>{
+ const editor=$('bindingEditor'),grid=$('keyGrid'),pad=$('layoutPad'),storage='archive-controls-v3';
+ for(const a of [$('primarySite'),$('mirrorSite')]){
+  if(arena)a.search='?mode='+(team?'team':'endless')
+ }
+ const direct=team&&new URLSearchParams(location.search).get('lan')==='1';
+ if(direct)for(const a of [$('primarySite'),$('mirrorSite')])a.search+='&lan=1';
+ $('lanNav').hidden=!!document.querySelector('meta[name=b3-lan]')||!team;
+ if(direct)$('lanNav').textContent='返回公网团竞';
+ $('lanOther').onclick=$('lanNav').onclick=()=>location.assign('./?mode=team'+(direct?'':'&lan=1'));
+ const groups={
+  移动:{KeyW:'前进',KeyS:'后退',KeyA:'左移',KeyD:'右移',ShiftLeft:'冲刺',Space:'跳跃 / 上浮',KeyC:'蹲下 / 下潜',KeyZ:'卧倒',KeyQ:'左探',KeyE:'右探',KeyH:'回头'},
+  战斗:{Mouse0:'开火',Mouse2:'瞄准',KeyR:'换弹',KeyB:'射击模式',KeyI:'检视',Digit4:'收放枪械',KeyK:'武器库',Digit6:'喝杏仁水'},
+  探索:{KeyF:'交互',KeyU:'手电筒',KeyX:'查看定位器',KeyG:'定位器电源',Tab:'背包',Digit5:'快捷使用',KeyT:'轮换物资',KeyM:'记录',KeyV:'摄像机界面',KeyP:'暂停'}
+ };
+ const names=Object.assign({},...Object.values(groups)),defaults=()=>Object.fromEntries(Object.keys(names).map(k=>[k,k]));
+ const labels={Mouse0:'鼠标左键',Mouse1:'鼠标中键',Mouse2:'鼠标右键',Space:'空格',ShiftLeft:'左 Shift',ShiftRight:'右 Shift'};
+ const allowed=k=>Object.hasOwn(labels,k)||/^(Key[A-Z]|Digit[0-9]|Tab|Arrow(Up|Down|Left|Right)|Bracket(Left|Right)|Comma|Period|Slash|Minus|Equal)$/.test(k);
+ const show=k=>labels[k]||k.replace(/^(Key|Digit)/,'');
+ let saved={keys:defaults()},draft,pending,selected;
+ try{
+  const v=JSON.parse(localStorage.getItem(storage)),codes=Object.keys(names).map(k=>v.keys[k]);
+  if(codes.every(allowed)&&new Set(codes).size===codes.length)saved=v
+ }catch{}
+ function code(k){
+  const action=Object.keys(names).find(a=>saved.keys[a]===k);
+  if(action)return action;
+  if(k==='ShiftRight'&&saved.keys.ShiftLeft!=='ShiftLeft')return 'Unassigned';
+  if(k==='KeyJ'&&saved.keys.Space!=='Space')return 'Unassigned';
+  return Object.hasOwn(names,k)?'Unassigned':k
+ }
+ function keys(){
+  grid.replaceChildren();
+  for(const [group,list] of Object.entries(groups)){
+   const heading=document.createElement('strong');heading.textContent=group;grid.append(heading);
+   for(const [k,title] of Object.entries(list)){
+    const b=document.createElement('button');b.dataset.action=k;
+    b.textContent=title;
+    const val=document.createElement('b');val.textContent=pending===k?'请按键':show(draft.keys[k]);
+    b.append(val);b.setAttribute('aria-pressed',pending===k);
+    b.onclick=()=>{pending=k;keys()};grid.append(b)
+   }
+  }
+  $('bindHint').textContent=pending?'为「'+names[pending]+'」按下新键，Esc 取消':'点击动作后按键，重复键位将互换。Esc 始终可暂停。'
+ }
+ function assign(k){
+  if(!allowed(k)){$('bindHint').textContent='此键不可用，请换一个键。';return}
+  const old=Object.keys(names).find(a=>draft.keys[a]===k);
+  if(old)draft.keys[old]=draft.keys[pending];
+  draft.keys[pending]=k;pending=null;keys()
+ }
+ editor.oncontextmenu=e=>e.preventDefault();
+ editor.addEventListener('mousedown',e=>{
+  if(!pending||e.target.closest('#bindBar')||e.sourceCapabilities?.firesTouchEvents)return;
+  e.preventDefault();e.stopPropagation();assign('Mouse'+e.button)
+ },true);
+ window.addEventListener('keydown',e=>{
+  if(!editor.open)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape'){e.preventDefault();if(pending){pending=null;keys()}else editor.close()}
+  else if(pending){e.preventDefault();if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)assign(e.code)}
+ },true);
+ const ids={stick:'移动',fireLeft:'开火',fireRight:'开火',aimTouch:'瞄准',reloadTouch:'换弹',stowTouch:'枪套',inspectTouch:'检视',jumpButton:'跳跃',kneel:'蹲下',prone:'卧倒',leanL:'左探',leanR:'右探',rearView:'回头',touchLight:'照明',touchPause:'暂停'};
+ const orientation=()=>innerWidth>innerHeight?'wide':'tall';
+ const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+ function place(el,id,p){
+  const d=(id==='stick'?110:id.startsWith('fire')?65:42)*p.size/100;
+  const x=clamp(p.x*innerWidth,d/2+2,innerWidth-d/2-2);
+  const y=clamp(p.y*innerHeight,d/2+(x>innerWidth-210?30:2),innerHeight-d/2-2);
+  for(const [prop,value] of Object.entries({position:'fixed',left:x+'px',top:y+'px',right:'auto',bottom:'auto',transform:'translate(-50%,-50%) scale('+p.size/100+')',opacity:p.alpha/100}))
+   el.style.setProperty(prop,value,'important')
+ }
+ function apply(){
+  for(const id in ids){
+   const el=$(id),p=saved[orientation()]?.[id];
+   if(p)place(el,id,p);
+   else for(const prop of ['position','left','top','bottom','right','transform','opacity'])el.style.removeProperty(prop)
+  }
+ }
+ function layout(){
+  pad.replaceChildren();
+  const wide=innerWidth>innerHeight,w=innerWidth,h=innerHeight;
+  const points={stick:[.17*w,.69*h],fireLeft:[.09*w,.29*h],fireRight:[w-42,.58*h],aimTouch:[w-112,.59*h],reloadTouch:[w-40,.39*h],stowTouch:[.09*w+66,.29*h],inspectTouch:[32,.46*h],jumpButton:[w-35,.8*h],kneel:[w-92,.8*h],prone:[w-149,.8*h],leanL:[w-147,.26*h],leanR:[w-94,.26*h],rearView:[w-147,54],touchLight:[w-94,54],touchPause:[w-41,54]};
+  const map=draft[orientation()]??={};
+  function select(id){
+   selected=id;
+   $('selectedKey').textContent=ids[id]+' · '+(wide?'横屏':'竖屏');
+   $('keySize').value=map[id].size;$('keyAlpha').value=map[id].alpha;
+   for(const btn of pad.children)btn.setAttribute('aria-pressed',btn.dataset.id===id)
+  }
+  for(const [id,[x,y]] of Object.entries(points)){
+   const p=map[id]??={x:x/w,y:y/h,size:100,alpha:90};
+   const el=document.createElement('button');el.dataset.id=id;el.textContent=ids[id];
+   el.style.width=el.style.height=(id==='stick'?110:id.startsWith('fire')?65:42)+'px';
+   pad.append(el);place(el,id,p);
+   let dx,dy;
+   el.onpointerdown=e=>{
+    e.preventDefault();select(id);el.setPointerCapture(e.pointerId);
+    const box=el.getBoundingClientRect();dx=box.left+box.width/2-e.clientX;dy=box.top+box.height/2-e.clientY
+   };
+   el.onpointermove=e=>{
+    if(!el.hasPointerCapture(e.pointerId))return;
+    p.x=clamp((e.clientX+dx)/w,0,1);p.y=clamp((e.clientY+dy)/h,0,1);place(el,id,p)
+   }
+  }
+  select(selected||'fireRight');
+  $('keySize').oninput=$('keyAlpha').oninput=()=>{
+   const p=map[selected];p.size=+$('keySize').value;p.alpha=+$('keyAlpha').value;
+   place(pad.querySelector('[data-id="'+selected+'"]'),selected,p)
+  }
+ }
+ function tab(mobile){
+  pending=null;editor.classList.toggle('layout',mobile);
+  $('phoneTab').setAttribute('aria-pressed',mobile);$('pcTab').setAttribute('aria-pressed',!mobile);
+  if(mobile)layout();else keys();editor.scrollTop=0
+ }
+ $('bindNav').onclick=()=>{draft=JSON.parse(JSON.stringify(saved));editor.showModal();tab(touch||matchMedia('(pointer:coarse)').matches)};
+ $('pcTab').onclick=()=>tab(false);$('phoneTab').onclick=()=>tab(true);
+ $('moveBar').onclick=()=>{$('moveBar').textContent=editor.classList.toggle('low')?'移到顶部':'移到底部'};
+ $('cancelKeys').onclick=()=>editor.close();
+ $('resetKeys').onclick=()=>{if(editor.classList.contains('layout')){delete draft[orientation()];layout()}else{draft.keys=defaults();pending=null;keys()}};
+ $('applyKeys').onclick=()=>{
+  saved=draft;apply();editor.close();
+  try{localStorage.setItem(storage,JSON.stringify(saved))}catch{alert('浏览器禁止保存，本次设置仅在此页有效。')}
+ };
+ window.addEventListener('resize',()=>{apply();if(editor.open&&editor.classList.contains('layout'))layout()});
+ apply();
+ return {code}
+})();
+
 function movementCode(e){
+ const raw=rawInput(e);
+ return mode==='live'||e.type==='keyup'?bindings.code(raw):raw
+}
+function rawInput(e){
  if(e.code&&e.code!=='Unidentified')return e.code;
  if(e.key===' '||e.key==='　'||e.key==='Spacebar'||e.keyCode===32)return 'Space';
  if(e.key==='Shift')return e.location===2?'ShiftRight':'ShiftLeft';
@@ -9249,6 +9383,8 @@ function releaseMovement(e){
     Math.hypot(vX,vY)>2.25&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!coldOpen.active){
   queueJump()
  }
+ if(code==='Mouse0')state.shoot=triggers.size>0;
+ if(code==='Mouse2')state.aim=false;
  state[code]=false
 }
 let jumpQueued=0;
@@ -9560,7 +9696,7 @@ function menu(m){
  const layer=(m==='pause'?player:saved?.player||player)?.level;
  $('layer').textContent=layer===1?'LEVEL 1':wet?'LEVEL 37':(m==='pause'?player:saved?.player)?.manila?'MANILA':'LEVEL 0';
  $('start').textContent=m==='pause'?'继续探索':saved?'读取进度':viewpoint?'进入预览':'开始探索';
- $('kicker').textContent=m==='pause'?'暂停　/　PAUSE':'后室　/　BETA v0.2';
+ $('kicker').textContent=m==='pause'?'暂停　/　PAUSE':'后室　/　BETA v0.3';
  $('summary').hidden=false;
  $('summary').textContent=m==='title'&&!saved?(viewpoint?'区域预览　·　不写入探索进度':'寻找黄墙上的深色木门'):'已探索　'+meters(m==='pause'?walked:saved?.walked||0)+'　·　'+stamp(m==='pause'?elapsed:saved?.elapsed||0).slice(0,8);
  const observer=m==='pause'?player:saved?.player;
@@ -9682,16 +9818,17 @@ const fieldKit=(()=>{
  sheet.oncancel=e=>{e.preventDefault();close()};
  window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||$('armory').open)return;
+  const mapped=bindings.code(e.code);
   const digit=sheet.open&&/^(Digit|Numpad)[1-5]$/.test(e.code)?+e.code.slice(-1)-1:-1;
-  if(player.level===1&&!player.death&&((mode==='live'&&(e.code==='Digit5'||e.code==='Numpad5'||e.code==='KeyT'))||digit>=0&&(mode==='live'||sheet.open))){
+  if(player.level===1&&!player.death&&((mode==='live'&&(mapped==='Digit5'||mapped==='Numpad5'||mapped==='KeyT'))||digit>=0&&(mode==='live'||sheet.open))){
    e.preventDefault();e.stopImmediatePropagation();
    if(!e.repeat){
-    if(e.code==='KeyT')cycle(player);
+    if(mapped==='KeyT')cycle(player);
     else consume(digit>=0?digit:player.quick??0)
    }
    return
   }
-  const shortcut=e.code==='Tab';
+  const shortcut=mapped==='Tab';
   if(sheet.open){
    e.stopImmediatePropagation();
    if(shortcut||e.code==='Escape'){
@@ -9962,15 +10099,11 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // Mouse events give an independent edge for every button under pointer lock.
 canvas.addEventListener('mousedown',e=>{
  if(mode!=='live'||player.death||touch||readSheet||coldOpen.active)return;
- if(!arena){if(e.button===2&&!$('inspect').hidden)command('KeyX');return}
- if(e.button===2&&battle.gun)state.aim=true;
- if(e.button===0&&(hasLock||lockFailed||!canvas.requestPointerLock)){
-  state.shoot=true;endless.fire()
- }
+ if(e.button>2||bindings.code('Mouse'+e.button)==='Mouse0'&&arena&&!hasLock&&!lockFailed&&canvas.requestPointerLock)return;
+ e.preventDefault();window.dispatchEvent(new KeyboardEvent('keydown',{code:'Mouse'+e.button,cancelable:true}))
 });
 window.addEventListener('mouseup',e=>{
- if(e.button===2&&!touch)state.aim=false;
- if(e.button===0&&!touch)state.shoot=triggers.size>0
+ if(!touch&&e.button<=2)window.dispatchEvent(new KeyboardEvent('keyup',{code:'Mouse'+e.button}))
 });
 if(arena){
  const sheet=$('armory'),list=$('gunList'),account=arsenal.data;
@@ -10033,7 +10166,7 @@ if(arena){
  sheet.oncancel=e=>{e.preventDefault();close()};
  window.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
-  if(e.code==='KeyK'||sheet.open&&e.code==='Escape'){
+  if(bindings.code(e.code)==='KeyK'&&!$('bindingEditor').open||sheet.open&&e.code==='Escape'){
    e.preventDefault();e.stopImmediatePropagation();
    if(!e.repeat)sheet.open?close():open()
   }
@@ -10272,7 +10405,7 @@ const stick=$('stick');
 stick.onpointerdown=e=>{stickId=e.pointerId;try{stick.setPointerCapture(stickId)}catch{};stick.onpointermove(e)};
 stick.onpointermove=e=>{
  if(e.pointerId!==stickId)return;
- const b=stick.getBoundingClientRect(),x=e.clientX-b.left-55,y=e.clientY-b.top-55,r=Math.max(40,Math.hypot(x,y));
+ const b=stick.getBoundingClientRect(),x=((e.clientX-b.left)/b.width-.5)*110,y=((e.clientY-b.top)/b.height-.5)*110,r=Math.max(40,Math.hypot(x,y));
  moveX=x/r;moveY=y/r;stick.firstChild.style.transform='translate('+moveX*34+'px,'+moveY*34+'px)'
 };
 stick.onpointerup=stick.onpointercancel=e=>{if(e.pointerId===stickId){moveX=moveY=0;stick.firstChild.style.transform='';stickId=null}};
@@ -10291,6 +10424,12 @@ window.addEventListener('keydown',e=>{
   if(readSheet&&code==='KeyF'){doc(false);return}
   if(readSheet){if(code==='Escape'||code==='KeyP')doc(false);return}
   if(code==='Space'||code==='KeyJ')queueJump();
+  if(code==='Mouse0'||code==='Mouse2'){
+   if(!arena){if(code==='Mouse2'&&!$('inspect').hidden)command('KeyX');return}
+   if(code==='Mouse2'&&battle.gun)state.aim=true;
+   if(code==='Mouse0'){state.shoot=true;endless.fire()}
+   return
+  }
   state[code]=true;
   if(code==='KeyM')score.toggle();command(code);
   if(code==='KeyV')cycleOSD();
@@ -10324,6 +10463,9 @@ window.addEventListener('resize',()=>{if(ready)resize()});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();fail('正在恢复画面…')});
 canvas.addEventListener('webglcontextrestored',()=>{if(!liteMode)location.replace('?lite=1')});
 let sampleStart=0,frames=0,fps=0,previousDraw=0;
+const offlineLan=!!document.querySelector('meta[name=b3-lan]');
+const browserLan=!offlineLan&&team&&new URLSearchParams(location.search).get('lan')==='1';
+const localMatch=offlineLan||browserLan;
 // B3 tapes contain only game state. No screen capture, camera or microphone.
 const gameAPI=location.hostname==='wuyuhang0824.github.io'?'https://backrooms-archive.pages.dev':location.origin;
 const records=(()=>{
@@ -10344,6 +10486,7 @@ const records=(()=>{
   if(arena&&mode==='title')$('start').textContent=nick?'排名挑战 · '+nick:'开始挑战'
  }
  async function refresh(){
+  if(localMatch)return;
   try{
    const {rows}=await api(team?'board?mode=team':'board');
    enabled=true;
@@ -10467,6 +10610,145 @@ const records=(()=>{
  }
  return {begin,capture,finish,menuState,replay,render,refresh,setNick(v){nick=v;write("teamNick",v)},get nick(){return nick}}
 })();
+// WebRTC data channels carry all game traffic. Only room availability and SDP
+// are sent to the short-lived discovery lobby.
+const peerRoom=(()=>{
+ let signal,game,bridge,feed,updateTimer;
+ const peers=new Set();
+ const reason='直连失败。请确认双方连接同一 Wi-Fi、关闭 VPN，且路由器未隔离设备。';
+ const signaling=()=>new WebSocket(gameAPI.replace(/^http/,'ws')+'/api/nearby');
+ const open=ws=>new Promise((resolve,reject)=>{
+  ws.onopen=resolve;ws.onerror=()=>reject(Error('房间发现服务不可用'))
+ });
+ function close(){
+  clearInterval(updateTimer);signal?.close();signal=null;
+  for(const pc of peers)pc.close();peers.clear();
+  feed?.close();feed=game=bridge=null
+ }
+ function pair(){
+  const a=new EventTarget(),b=new EventTarget();
+  for(const [here,other] of [[a,b],[b,a]]){
+   here.readyState=1;here.bufferedAmount=0;
+   here.send=data=>queueMicrotask(()=>{
+    const evt=new MessageEvent('message',{data});other.dispatchEvent(evt);other.onmessage?.(evt)
+   });
+   here.close=()=>{
+    for(const side of [a,b])if(side.readyState===1){
+     side.readyState=3;side.dispatchEvent(new Event('close'));side.onclose?.()
+    }
+   }
+  }
+  return [a,b]
+ }
+ function connection(){
+  const pc=new RTCPeerConnection({iceServers:[]});peers.add(pc);
+  pc.onconnectionstatechange=()=>{
+   if(['failed','closed'].includes(pc.connectionState)){peers.delete(pc);pc.close()}
+  };
+  setTimeout(()=>{if(pc.connectionState!=='connected'){peers.delete(pc);pc.close()}},24000);
+  return pc
+ }
+ function filtered(d){
+  if(!d||typeof d.sdp!=='string')throw Error(reason);
+  const lines=d.sdp.split('\r\n').filter(l=>{
+   if(!l.startsWith('a=candidate:'))return true;
+   const fields=l.split(' ');
+   return fields[7]==='host'&&fields[2].toLowerCase()==='udp'&&/^(?:[\w-]+\.local$|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|f[cd][0-9a-f]{2}:|fe80:)/i.test(fields[4])
+  });
+  if(!lines.some(l=>l.startsWith('a=candidate:')))throw Error(reason);
+  return {type:d.type,sdp:lines.join('\r\n')}
+ }
+ async function describe(pc,desc){
+  await pc.setLocalDescription(desc);
+  if(pc.iceGatheringState!=='complete')await new Promise(ok=>{
+   pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')ok()};setTimeout(ok,2400)
+  });
+  return filtered(pc.localDescription)
+ }
+ async function seat(options,nick,slot,ws){
+  if(!/^[\p{L}\p{N}_-]{1,16}$/u.test(nick)||![0,1,2].includes(slot))throw Error('呼号或武器无效');
+  const result=await game.fetch(new Request('https://local/reserve',{method:'POST',body:JSON.stringify({net:'direct',options})}));
+  const {ticket,msg}=await result.json();
+  if(!ticket)throw Error(msg||'无法加入');
+  const response=await game.fetch(new Request('https://local/match',{headers:{'X-Upgrade':'websocket','X-Segment':'direct','X-Join':ticket,'X-Region':'L','X-Net':'2','X-Nick':encodeURIComponent(nick),'X-Slot':String(slot)}}),ws);
+  if(response)throw Error('房间当前无法加入')
+ }
+ async function answer(m){
+  if(peers.size>=15)return;
+  const pc=connection();
+  pc.ondatachannel=({channel:c})=>{
+   if(c.label!=='game'){c.close();return}
+   c.binaryType='arraybuffer';
+   let entered=false;
+   const link=new EventTarget();
+   Object.defineProperty(link,'readyState',{get:()=>c.readyState==='open'?1:3});
+   link.send=data=>{if(c.readyState==='open'&&c.bufferedAmount<65536)c.send(data)};
+   link.close=()=>c.close();
+   c.onclose=()=>{link.dispatchEvent(new Event('close'));peers.delete(pc);pc.close()};
+   c.onmessage=async({data})=>{
+    if(typeof data!=='string'||data.length>512)return c.close();
+    if(entered)return link.dispatchEvent(new MessageEvent('message',{data}));
+    entered=true;
+    try{
+     const {nick,slot,pass}=JSON.parse(data);
+     await seat({create:false,code:game.games[0].code,pass},nick,slot,link)
+    }catch(e){link.send(JSON.stringify({denied:e.message}));setTimeout(()=>c.close(),200)}
+   };
+   setTimeout(()=>{if(!entered)c.close()},6500)
+  };
+  await pc.setRemoteDescription(filtered(m.offer));
+  const answer=await describe(pc,await pc.createAnswer());
+  signal.send(JSON.stringify({id:m.id,answer}))
+ }
+ async function host(opts,nick,slot){
+  const {Garage}=await import('./lan-engine.js');
+  game=new Garage();
+  [feed,bridge]=pair();
+  const buffer=[];
+  bridge.onmessage=e=>buffer.push(e);
+  await seat(opts,nick,slot,feed);
+  const g=game.games[0],ws=signal=signaling();await open(ws);
+  await new Promise((ok,no)=>{
+   ws.onclose=()=>no(Error('创建失败，请重试'));
+   ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.listed)ok();else if(m.offer)answer(m).catch(()=>{})};
+   ws.send(JSON.stringify({create:true,code:g.code,name:g.name,size:g.all.length,locked:!!g.pass}))
+  });
+  updateTimer=setInterval(()=>{
+   if(ws.readyState===1)ws.send(JSON.stringify({update:true,n:g.all.filter(a=>a.ws).length,locked:!!g.pass,closed:g.closed,waiting:g.waiting}))
+  },3500);
+  bridge.flush=()=>{for(const e of buffer)bridge.onmessage(e);buffer.length=0};
+  return bridge
+ }
+ async function join(opts,nick,slot){
+  const pc=connection(),c=pc.createDataChannel('game'),ws=signal=signaling();
+  c.binaryType='arraybuffer';
+  const [,offer]=await Promise.all([open(ws),describe(pc,await pc.createOffer())]);
+  return new Promise((ok,no)=>{
+   const fail=()=>no(Error(reason));
+   ws.onclose=fail;c.onclose=fail;
+   ws.onmessage=e=>{try{pc.setRemoteDescription(filtered(JSON.parse(e.data).answer)).catch(fail)}catch{fail()}};
+   c.onopen=()=>c.send(JSON.stringify({nick,slot,pass:opts.pass}));
+   c.onmessage=e=>{
+    const first=JSON.parse(e.data);
+    if(first.denied)return no(Error(first.denied));
+    if(first.you==null)return fail();
+    ws.onclose=null;ws.close();
+    const [a,b]=pair();
+    a.send=data=>{if(c.readyState==='open'&&c.bufferedAmount<65536)c.send(data)};
+    c.onclose=()=>b.close();b.onclose=()=>c.close();
+    a.flush=()=>a.onmessage(e);
+    c.onmessage=evt=>b.send(evt.data);bridge=a;ok(a)
+   };
+   ws.send(JSON.stringify({join:opts.code,offer}))
+  })
+ }
+ return {close,async prepare(opts,nick,slot){
+  if(!window.RTCPeerConnection||!window.isSecureContext)throw Error('请用支持 WebRTC 的浏览器打开 HTTPS 站点');
+  close();let timer;
+  try{await Promise.race([opts.create?host(opts,nick,slot):join(opts,nick,slot),new Promise((_,no)=>{timer=setTimeout(()=>no(Error(reason)),23000)})])}
+  catch(e){close();throw e}finally{clearTimeout(timer)}
+ },get socket(){return bridge}}
+})();
 const squad=(()=>{
  const query=new URLSearchParams(location.search),watchId=query.get('watch');
  $('teamBtn').onclick=async()=>{
@@ -10494,9 +10776,10 @@ const squad=(()=>{
  $('matchLobby').onclick=()=>watchId?location.assign('/admin'):location.reload();
  $('matchExit').onclick=()=>switchTape(false);
  $('matchEnd').oncancel=e=>e.preventDefault();
- const regions={N:'东北亚',S:'东南亚',W:'原线路'},samples={},route=$('netRoute');
+ const regions={L:'局域网',N:'东北亚',S:'东南亚',W:'原线路'},samples={},route=$('netRoute');
  let meta={},activeRoute='',chosen='N';
  function best(){
+  if(localMatch)return 'L';
   const options=Object.keys(regions).filter(k=>Number.isFinite(samples[k]));
   return route.value||options.sort((a,b)=>samples[a]-samples[b])[0]||chosen
  }
@@ -10531,7 +10814,7 @@ const squad=(()=>{
   refreshRoute();setTimeout(()=>$('remeasure').disabled=false,10000)
  }
  route.onchange=refreshRoute;$('remeasure').onclick=measure;
- if(!records.replay&&!watchId)measure();
+ if(!localMatch&&!records.replay&&!watchId)measure();
  function unpack(buf){
   const v=new DataView(buf),players=[];
   let i=8;
@@ -10545,38 +10828,76 @@ const squad=(()=>{
  let ticket='',view=0,pingTimer,wasWaiting=false,rosterKey='';
  const rooms=$('rooms'),tell=s=>$('roomMsg').textContent=s;
  const cmd=(cmd,extra={})=>socket?.readyState===1&&socket.send(JSON.stringify({cmd,...extra}));
+ let listingBusy=false;
  async function listing(){
-  const list=$('roomList');list.textContent='正在刷新…';
+  if(listingBusy)return;listingBusy=true;
+  const list=$('roomList');if(!list.childElementCount)list.textContent='正在刷新…';
   try{
-   const rows=await (await fetch(gameAPI+'/api/rooms',{cache:'no-store'})).json();
-   list.textContent=rows.length?'':'暂无房间';
+   const paths=offlineLan?['rooms']:browserLan?['nearby']:['nearby','rooms'];
+   const results=await Promise.allSettled(paths.map(async path=>{
+    const res=await fetch(gameAPI+'/api/'+path,{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    if(!res.ok)throw Error();return res.json()
+   }));
+   if(results.every(v=>v.status==='rejected'))throw Error();
+   const rows=results.flatMap(v=>v.value||[]);
+   const weight=r=>(r.region==='L'?0:10)+(r.closed||r.n>=r.size?4:0)+(r.waiting?0:1);
+   rows.sort((a,b)=>weight(a)-weight(b));
+   const key=JSON.stringify(rows);
+   if(list.dataset.rows===key&&rows.length)return;
+   list.dataset.rows=key;list.textContent=rows.length?'':browserLan?'暂无同出口房间，请确认连接相同 Wi-Fi':'暂无房间';
    for(const r of rows){
-    const e=document.createElement('button');
-    e.textContent=r.code+' · '+(regions[r.region]||'')+' · '+r.name+'　'+r.n+'/'+r.size+(r.closed?' 已锁定':r.locked?' 密码':'')+(r.waiting?' 等待中':' 对局中');
-    e.onclick=()=>{$('roomCode').value=r.code;$('joinPwd').focus()};
+    const e=document.createElement('button'),direct=r.region==='L'&&!offlineLan;
+    e.disabled=r.closed||r.n>=r.size;
+    e.textContent=(direct?'局域网候选 · ':regions[r.region]?regions[r.region]+' · ':'')+r.name+'　'+r.n+'/'+r.size+(r.closed?' 已锁定':r.n>=r.size?' 已满':r.locked?' 密码':'')+(r.waiting?' 等待中':' 对局中')+' · '+r.code;
+    e.onclick=()=>{
+     if(direct&&!browserLan){location.assign('./?mode=team&lan=1&room='+r.code);return}
+     $('roomCode').value=r.code;$(r.locked?'joinPwd':'roomNick').focus()
+    };
     list.append(e)
    }
-  }catch{list.textContent='暂时无法读取列表'}
+  }catch{list.textContent='暂时无法读取列表';delete list.dataset.rows}finally{listingBusy=false}
  }
+ setInterval(()=>{if(rooms.open&&mode==='title'&&!document.hidden)listing()},6000);
  async function reserve(create){
   const nick=$('roomNick').value.trim();
   if(!/^[\p{L}\p{N}_-]{1,16}$/u.test(nick))return tell('呼号限 1 至 16 个文字、数字、下划线或短横线');
   tell('连接中…');$('createRoom').disabled=$('joinRoom').disabled=true;
   try{
-   const r=await fetch(gameAPI+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({create,region:best(),name:$('roomName').value,size:+$('roomSize').value,pass:$(create?'createPwd':'joinPwd').value,code:$('roomCode').value.trim().toUpperCase()})});
+   const options={create,region:best(),name:$('roomName').value,size:+$('roomSize').value,pass:$(create?'createPwd':'joinPwd').value,code:$('roomCode').value.trim().toUpperCase()};
+   if(browserLan){
+    if(!create&&!/^L[0-9A-F]{5}$/.test(options.code))return tell('请先选择房间或填写房间号');
+    tell(create?'正在创建直连房间…':'正在建立局域网直连…');
+    await peerRoom.prepare(options,nick,arsenal.data.slot);
+    if(!rooms.open||mode!=='title'){peerRoom.close();return}
+    records.setNick(nick);rooms.close();start();return
+   }
+   const r=await fetch(gameAPI+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(options)});
    const d=await r.json();
    if(!rooms.open||mode!=='title')return;
    if(!d.ticket)return tell(d.msg||'无法进入，请检查网络或稍后重试');
    ticket=d.ticket;records.setNick(nick);rooms.close();start()
-  }catch{tell('未能连接房间服务')}finally{$('createRoom').disabled=$('joinRoom').disabled=false}
+  }catch(e){tell(browserLan?e.message:'未能连接房间服务')}finally{$('createRoom').disabled=$('joinRoom').disabled=false}
  }
  function showRooms(){
   const title=mode==='title';
   $('chooseRoom').hidden=!title;$('inRoom').hidden=title;tell('');
-  $('routeBox').hidden=!title;
+  $('routeBox').hidden=localMatch||!title;
   if(title){$('roomHeading').textContent='自定义房间';$('roomNick').value=records.nick;$('roomName').value=(records.nick||'B3')+' 的房间';listing()}
   else if(status?.room){rosterKey='';roster(status.room)}
+  if(localMatch&&title){
+   $('roomHeading').textContent='局域网房间';
+   $('chooseRoom').querySelector('p').textContent=browserLan?'无需安装 · 列表优先显示同一网络出口的候选房间。连接成功才是直连。房主请保持网页在前台，退出即解散。不上榜、不录像。':'仅限本机局域网 · 不上传成绩，不保存回放。空位由 AI 补齐，房主手动开局。';
+   const code=query.get('room');if(/^L[0-9A-F]{5}$/.test(code))$('roomCode').value=code
+  }
   rooms.showModal()
+ }
+ if(localMatch){
+  $('matchExit').hidden=true;
+  $('start').onclick=()=>{if(mode==='title')showRooms();else start()};
+  if(browserLan||query.has('room')){
+   const openInvite=()=>{if(!window.ready)return setTimeout(openInvite,200);if(mode==='title'&&!rooms.open)showRooms()};
+   openInvite()
+  }
  }
  $('roomNav').onclick=showRooms;$('refreshRooms').onclick=listing;
  $('joinRoom').onclick=()=>reserve(false);$('createRoom').onclick=()=>reserve(true);
@@ -10597,6 +10918,16 @@ const squad=(()=>{
   $('roomsBack').hidden=r.waiting;$('launchRoom').hidden=!r.waiting;
   $('hostTools').hidden=r.host!==me;
   $('lockRoom').textContent=r.closed?'允许加入':'锁定房间';
+  if(localMatch){
+   const base=browserLan?new URL('./',location.href).href+'?mode=team&lan=1':'http://'+document.querySelector('meta[name=b3-host]').content+'/?mode=team';
+   $('lanInvite').hidden=r.closed;
+   $('lanLink').value=base+'&room='+r.code;
+   if(browserLan)import('./lan-qr.js').then(({default:qr})=>{
+    const q=qr(0,'M');q.addData($('lanLink').value);q.make();$('lanQr').src=q.createDataURL(5,18)
+   }).catch(()=>{$('lanQr').hidden=true});
+   else $('lanQr').src='/invite.svg?code='+r.code;
+   $('lanLink').onclick=()=>{ $('lanLink').select();try{document.execCommand('copy')}catch{} }
+  }
   $('roster').replaceChildren();
   r.names.forEach((n,i)=>{
    const row=document.createElement('div');row.style.color=colors[i%2];
@@ -10618,6 +10949,7 @@ const squad=(()=>{
  }
  function menu(){
   const title=mode==='title';
+  $('lanNav').hidden=!!watchId||offlineLan||!title;
   $('roomNav').hidden=!!watchId||!title&&!status?.room;
   $('roomNav').textContent=title?'自定义房间':'房间管理 · '+(status?.room?.code||'');
   $('teamHUD').hidden=true;$('shopNav').hidden=$('rankNav').hidden=!title;
@@ -10625,6 +10957,17 @@ const squad=(()=>{
   $('kicker').textContent=title?'B3　/　物资争夺战':'联网对局仍在继续';
   $('summary').textContent=title?'M.E.G.（黄色防护服）与 B.N.T.G.（战术装） 在车库争夺补给。先到 30 分或 5 分钟时领先的一方获胜。AI 补位，阵亡 3 秒后保留装备重生。参战会保存战绩、网段标识和回放。':'对局不会暂停　·　提前离开不计入排行';
   $('start').textContent=title?(records.nick?'加入对局 · '+records.nick:'设置呼号并参战'):'返回战场';
+  if(localMatch){
+   $('swapMode').hidden=true;
+   $('rankNav').hidden=true;
+   $('roomNav').hidden=title||!status?.room;
+   $('kicker').textContent=title?'LAN　/　局域网团竞':'局域网对局仍在继续';
+   if(title){
+    $('start').textContent='创建 / 加入房间';
+    $('layer').textContent='LAN';
+    $('summary').textContent='同一局域网 · 1v1 至 4v4 · 无排行榜与录像。打开房间后可扫码邀请队友。'
+   }else $('summary').textContent='本局不上传成绩，不保存录像。'
+  }
   if(watchId&&title){$('rankNav').hidden=$('shopNav').hidden=true;$('start').textContent='进入旁观';$('summary').textContent='管理员旁观　·　空格切换视角'}
   $('shopNav').textContent='选择武器 / 改枪　·　'+guns[arsenal.data.slot].name
  }
@@ -10632,7 +10975,7 @@ const squad=(()=>{
   if(ended)return;ended=true;alive=false;mode='result';hallAudio.stop();clearMovement();unlock();
   clearInterval(pingTimer);$('switchEye').hidden=$('netLag').hidden=true;
   if(rooms.open)rooms.close();
-  socket?.close();$('teamHUD').hidden=$('play').hidden=$('menu').hidden=$('panel').hidden=true;
+  socket?.close();if(browserLan)peerRoom.close();$('teamHUD').hidden=$('play').hidden=$('menu').hidden=$('panel').hidden=true;
   if($('armory').open)$('armory').close();
   document.body.classList.remove('live');$('matchTitle').textContent=title;$('matchResult').textContent=msg;
   $('matchEnd').showModal()
@@ -10646,7 +10989,7 @@ const squad=(()=>{
    url.pathname='/api/admin/watch';url.search='';
    url.searchParams.set('watch',watchId);url.searchParams.set('region',query.get('region'))
   }
-  socket=new WebSocket(url);socket.binaryType='arraybuffer';
+  socket=browserLan?peerRoom.socket:new WebSocket(url);socket.binaryType='arraybuffer';
   socket.onopen=()=>{
    const ping=()=>{if(socket.readyState===1)socket.send(JSON.stringify({ping:performance.now()}))};
    ping();pingTimer=setInterval(ping,1800)
@@ -10654,7 +10997,7 @@ const squad=(()=>{
   const timeout=setTimeout(()=>{if(me===-1)finish('连接超时','请返回战备后重试。')},18000);
   
   $('respawning').hidden=false;$('respawning').textContent='连接 B3 频道…';
-  socket.onclose=()=>finish('频道已断开','请检查网络或参赛权限后重新加入。');
+  socket.onclose=()=>finish('频道已断开',browserLan?'房主已离开或局域网连接中断。':'请检查网络或参赛权限后重新加入。');
   socket.onmessage=event=>{
    const d=typeof event.data==='string'?JSON.parse(event.data):unpack(event.data),b=battle,p=player;
    if(d.meta){meta=d.meta;return}
@@ -10667,7 +11010,7 @@ const squad=(()=>{
     if(me===-2)return finish("旁观结束",labels[0]+"　"+status.score.join(" ∶ ")+"　"+labels[1]);
     const mine=status.players[me],side=me%2,score=status.score;
     return finish(score[0]===score[1]?'平局':score[side]>score[1-side]?'胜利':'落败',
-     'M.E.G.　'+score[0]+' ∶ '+score[1]+'　B.N.T.G.\n'+labels[side]+'　·　击杀 '+mine[13]+'　阵亡 '+mine[14]+'\n'+(d.saved?'战绩及回放已存档':'录像保存失败'))
+     'M.E.G.　'+score[0]+' ∶ '+score[1]+'　B.N.T.G.\n'+labels[side]+'　·　击杀 '+mine[13]+'　阵亡 '+mine[14]+'\n'+(localMatch?'局域网对局 · 成绩未上传':d.saved?'战绩及回放已存档':'录像保存失败'))
    }
    if(d.reset){[p.x,p.y]=d.reset;return}
    if(d.hit){
@@ -10724,6 +11067,7 @@ const squad=(()=>{
    }
    p.threat={type:'squad',strength:1,pack:actors.filter(Boolean)}
   }
+  if(browserLan){socket.flush();socket.onopen()}
  }
  function animate(p,dt){
   $('teamHUD').hidden=mode!=='live';
@@ -10739,7 +11083,7 @@ const squad=(()=>{
  function update(p,b,dt){
   animate(p,dt);
   const now=performance.now();
-  if(alive&&socket.readyState===1&&now-last>=62&&socket.bufferedAmount<380){
+  if(alive&&socket.readyState===1&&now-last>=(localMatch?32:62)&&socket.bufferedAmount<380){
    last=now;const c=b.cam||p;
    const payload=JSON.stringify([seq,p.x,p.y,c.z,c.yaw,c.pitch,b.spec.optic,+b.spec.quiet,b.spec.magMod,b.aim,b.reload,b.mag,b.reserve,c.roll||0,p.lean||0,+!!p.torch].map(x=>Math.round(x*1000)/1000));
    if(payload!==b.lastPose||now-(b.sentPose||0)>450){socket.send(payload);b.lastPose=payload;b.sentPose=now}
