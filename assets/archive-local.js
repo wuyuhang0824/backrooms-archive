@@ -7194,6 +7194,8 @@ const hall=(()=>{
  return {impact,intersectsMesh,covered,kill,riding,space,respawn,resumeSpace,enterDoor,portalPrompt,areaName,camera,spawn,fatalCam,blackout,encounter,collision,support,draw,prepare,preparePaths,get pathMask(){return pathMask},advance,signal,nearbyCase,casePrompt,search,attempt,voltage,local,get mask(){return mask}}
 })();
 
+// Damage values are shared by the worker, peer hosts and wave simulation.
+const zonePower={head:2.1,neck:1.45,chest:1,belly:.9,arm:.74,hand:.55,leg:.68,foot:.5};
 // Isolated B3 training tape. Only best scores and locker progress persist. No story save references.
 const team=new URLSearchParams(location.search).get('mode')==='team'&&!viewpoint;
 const arena=team||new URLSearchParams(location.search).get('mode')==='endless'&&!viewpoint;
@@ -7544,6 +7546,31 @@ const endless=(()=>{
   }
   src.connect(gain);gain.connect(bus);src.start();beep(143,.14,.098,0,42);beep(3120,.026,.015,.26,1870)
  }
+ function entityZone(a,x,y,z){
+  const dx=x-a.x,dy=y-a.y;
+  if(!a.kind)return Math.hypot(dx,dy,z-a.height)<a.size*.15?'head':'chest';
+  const across=Math.abs(dx*Math.cos(a.heading)-dy*Math.sin(a.heading));
+  const front=dx*Math.sin(a.heading)+dy*Math.cos(a.heading);
+  if(a.kind===2){
+   if(z<.12)return 'foot';
+   if(z<.33)return 'leg';
+   if(front>.15&&z>.54&&across<.185)return 'head';
+   if(front>.06&&z>.48&&across<.17)return 'neck';
+   return across>.22?'arm':front<-.32?'belly':'chest'
+  }
+  // The highest animated central vertices track the skull during a lunge.
+  const h=a.kind===1?1.77:2.15;
+  const vertex=castModels.types[a.kind].shape.V;
+  let top=0;
+  for(let i=0;i<vertex.length;i+=3)if(Math.abs(vertex[i])<.145)top=Math.max(top,vertex[i+2]);
+  const ratio=z/(top>.65*h?top:h);
+  if(ratio>.856&&across<.175)return 'head';
+  if(ratio>.79&&across<.125)return 'neck';
+  if(across>h*.133&&ratio>.36)return ratio<.565?'hand':'arm';
+  if(ratio<.087)return 'foot';
+  if(ratio<.46)return 'leg';
+  return ratio<.595?'belly':'chest'
+ }
  function fire(carry=0){
   const b=battle,p=player;
   if(team&&!squad.alive)return;
@@ -7561,7 +7588,7 @@ const endless=(()=>{
   const pitch=cam.pitch+spread*Math.sin(angle);
   const co=Math.cos(pitch),dx=Math.sin(yaw)*co,dy=Math.cos(yaw)*co,dz=Math.sin(pitch);
   if(team){kick(p,b);squad.fire(dx,dy,dz);return}
-  let target,near=Infinity;
+  let target,zone,near=Infinity;
   for(const a of p.threat?.pack||[]){
    const x=a.x-cam.x,y=a.y-cam.y,z=a.height-cam.z;
    const d=x*dx+y*dy+z*dz;
@@ -7584,12 +7611,13 @@ const endless=(()=>{
     plane=(x*x+y*y)/Math.max(1e-7,dx*x+dy*y)
    }
    if(plane<=0||plane>=near||hall.covered(cam,dx*plane,dy*plane,dz*plane))continue;
-   near=plane;target=a
+   near=plane;target=a;zone=entityZone(a,cam.x+dx*plane,cam.y+dy*plane,cam.z+dz*plane)
   }
   kick(p,b);
   if(!target){hall.impact(cam,dx,dy,dz);return}
   b.hits++;b.hit=.175;b.killed=false;
-  if(target.wind>0||--target.life<=0){
+  b.zone=zone;target.life=Math.round((target.life-zonePower[zone])*100)/100;
+  if(target.wind>0||target.life<=0){
    p.threat.pack.splice(p.threat.pack.indexOf(target),1);
    // Remove from simulation immediately. The visual tail survives wave clear.
    b.fallen.push({...target,dead:0,baseSize:target.size,baseZ:target.height});
@@ -7627,6 +7655,9 @@ const endless=(()=>{
   $('hitTick').style.opacity=Math.min(1,t*3);
   $('hitTick').style.transform='translate(-50%,-50%) scale('+(1+.42*t**5)+')';
   $('hitTick').classList.toggle('lethal',!!b.killed);
+  $('hitTick').classList.toggle('critical',b.zone==='head');
+  if(b.zone==='head'&&t>0){textIfChanged('hitZone','爆头');$('hitZone').style.opacity=1}
+  else $('hitZone').style.opacity=0;
   $('earned').style.opacity=Math.min(1,b.notice*3);
   textIfChanged('stowTouch',b.gun?'收枪':'拔枪');
   $('sidearm').disabled=b.slot===1;
@@ -10486,9 +10517,9 @@ const records=(()=>{
   if(arena&&mode==='title')$('start').textContent=nick?'排名挑战 · '+nick:'开始挑战'
  }
  async function refresh(){
-  if(localMatch)return;
+  if(offlineLan)return;
   try{
-   const {rows}=await api(team?'board?mode=team':'board');
+   const {rows}=await api(browserLan?'board?mode=lan':team?'board?mode=team':'board');
    enabled=true;
    $('rankRows').replaceChildren();
    for(const [i,row] of rows.entries()){
@@ -10504,7 +10535,7 @@ const records=(()=>{
   $('rankJoin').disabled=!enabled
  }
  function about(){
-  if(team){$('rankLeave').hidden=true;$('rankJoin').textContent='保存呼号';info.textContent='联网对局会保存呼号、战绩、网段标识及管理员可看的回放。提前退出只留回放，不参与排名。';return}
+  if(team){$('rankLeave').hidden=true;$('rankJoin').textContent='保存呼号';info.textContent=browserLan?'正常完赛后公开呼号和战绩，保存网段标识和管理员可看的回放。提前退出不上传。':'联网对局会保存呼号、战绩、网段标识及管理员可看的回放。提前退出只留回放，不参与排名。';return}
   $('rankLeave').hidden=!nick;$('rankJoin').textContent=nick?'保存昵称':'参加排名';
   info.textContent=(nick?'已报名。':'报名后，')+'今后每局结束都会上传成绩与游戏回放，直到退出排名。昵称和成绩公开，另存用于封禁的网段标识，只有管理员可看回放。请勿填写真实姓名。'
  }
@@ -10523,6 +10554,33 @@ const records=(()=>{
   r.ticket=api('start',{nick}).then(x=>x.ticket).catch(()=>null)
  }
  const round=x=>Math.round((Number(x)||0)*1000)/1000;
+ let lanRun;
+ function captureLan(d,me){
+  if(!d.room||d.room.waiting||me<0)return;
+  const a=d.players[me],side=me%2,b=battle,c=b.cam||player;
+  if(!a||!b.spec)return;
+  const t=Math.max(0,300000-d.left);
+  const r=lanRun??={ticket:api('start?mode=lan',{nick}).then(x=>x.ticket).catch(()=>null),frames:[],next:0,step:180,bytes:0};
+  if(t<r.next&&d.left&&!d.score.some(x=>x>=30))return;
+  const last=r.frames.at(-1);
+  if(last&&last[0]>=t){if(last[0]>t)return;r.frames.pop()}
+  const f=[t,d.score[side],a[13],100*a[13],a[11],a[5],a[1],a[2],a[3],a[4],a[17],c.roll,
+   b.slot,b.spec.optic,+b.spec.quiet,b.spec.magMod,b.aim,b.flash,b.reload,b.holster,b.lower,b.inspect,b.mag,b.reserve,
+   +!!b.emptyReload,+!!b.gun,a[16],0,+!!c.torch,0,0,t/1000,a[6],b.recoil.side,b.recoil.roll,-1,+!a[5]].map(round);
+  f.push(d.players.filter(v=>v[0]!==me).map(v=>[4+v[0]%2,v[1],v[2],v[3],v[4],v[6],v[7],1,1,v[5]?-1:(3000-v[8])/1000,v[16],0,v[0]].map(round)),d.score[1-side],a[14],side);
+  r.frames.push(f);r.next=t+r.step;r.bytes+=JSON.stringify(f).length+1;
+  if(r.bytes>1300000){
+   r.frames=r.frames.filter((_,i,a)=>!(i%2)||i===a.length-1);
+   r.bytes=JSON.stringify(r.frames).length;r.step*=2
+  }
+ }
+ async function saveLan(){
+  const r=lanRun;lanRun=null;
+  try{
+   const ticket=await r?.ticket;
+   return ticket&&(await api('finish?mode=lan',{frames:r.frames},ticket)).saved
+  }catch{return false}
+ }
  function capture(c,dt){
   if(!run)return;
   const r=run,b=battle;
@@ -10608,7 +10666,7 @@ const records=(()=>{
   $('tapeClock').textContent=stamp(time/1000).slice(0,8)+' / '+stamp(+seek.max/1000).slice(0,8);
   if(time>=+seek.max)toggle(false)
  }
- return {begin,capture,finish,menuState,replay,render,refresh,setNick(v){nick=v;write("teamNick",v)},get nick(){return nick}}
+ return {captureLan,saveLan,begin,capture,finish,menuState,replay,render,refresh,setNick(v){nick=v;write("teamNick",v)},get nick(){return nick}}
 })();
 // WebRTC data channels carry all game traffic. Only room availability and SDP
 // are sent to the short-lived discovery lobby.
@@ -10622,7 +10680,7 @@ const peerRoom=(()=>{
  });
  function close(){
   clearInterval(updateTimer);signal?.close();signal=null;
-  for(const pc of peers)pc.close();peers.clear();
+  for(const pc of peers)setTimeout(()=>pc.close(),700);peers.clear();
   feed?.close();feed=game=bridge=null
  }
  function pair(){
@@ -10634,7 +10692,7 @@ const peerRoom=(()=>{
    });
    here.close=()=>{
     for(const side of [a,b])if(side.readyState===1){
-     side.readyState=3;side.dispatchEvent(new Event('close'));side.onclose?.()
+     side.readyState=3;queueMicrotask(()=>{side.dispatchEvent(new Event('close'));side.onclose?.()})
     }
    }
   }
@@ -10701,7 +10759,7 @@ const peerRoom=(()=>{
   signal.send(JSON.stringify({id:m.id,answer}))
  }
  async function host(opts,nick,slot){
-  const {Garage}=await import('./lan-engine.js');
+  const {Garage}=await import('./lan-engine.js?v=3');
   game=new Garage();
   [feed,bridge]=pair();
   const buffer=[];
@@ -10766,13 +10824,13 @@ const squad=(()=>{
  document.body.classList.add('team');
  const labels=['M.E.G.','B.N.T.G.'],colors=['#9cddff','#ffb886'];
  let socket,me=-1,seq=0,alive=false,last=0,actors=[],status,feedId=0,feedUntil=0,ended=false;
- $('rankTitle').textContent='阵营团竞 · 战绩';
+ $('rankTitle').textContent=browserLan?'局域网团竞 · 战绩':'阵营团竞 · 战绩';
  $('rankBoard').querySelector('small').textContent='B3　/　TEAM　·　TOP 20';
  $('rankBoard').querySelectorAll('th')[2].textContent='击杀';
  $('rankBoard').querySelectorAll('th')[3].textContent='阵亡';
  $('rankBoard').querySelector(':scope > p').textContent='按单场击杀排序，同击杀时阵亡更少者优先。每个呼号保留最佳一局。';
  $('rankBoard').querySelector('label').textContent='参战呼号';
- $('rankNav').firstChild.textContent='呼号与战绩';
+ $('rankNav').firstChild.textContent=browserLan?'局域网排行榜':'呼号与战绩';
  $('matchLobby').onclick=()=>watchId?location.assign('/admin'):location.reload();
  $('matchExit').onclick=()=>switchTape(false);
  $('matchEnd').oncancel=e=>e.preventDefault();
@@ -10886,7 +10944,7 @@ const squad=(()=>{
   else if(status?.room){rosterKey='';roster(status.room)}
   if(localMatch&&title){
    $('roomHeading').textContent='局域网房间';
-   $('chooseRoom').querySelector('p').textContent=browserLan?'无需安装 · 列表优先显示同一网络出口的候选房间。连接成功才是直连。房主请保持网页在前台，退出即解散。不上榜、不录像。':'仅限本机局域网 · 不上传成绩，不保存回放。空位由 AI 补齐，房主手动开局。';
+   $('chooseRoom').querySelector('p').textContent=browserLan?'同一 Wi-Fi 网页直连，房主请保持前台。完赛后公开呼号和成绩，保存网段标识及仅管理员可看的游戏回放。':'仅限本机局域网 · 不上传成绩，不保存回放。空位由 AI 补齐，房主手动开局。';
    const code=query.get('room');if(/^L[0-9A-F]{5}$/.test(code))$('roomCode').value=code
   }
   rooms.showModal()
@@ -10898,6 +10956,10 @@ const squad=(()=>{
    const openInvite=()=>{if(!window.ready)return setTimeout(openInvite,200);if(mode==='title'&&!rooms.open)showRooms()};
    openInvite()
   }
+ }
+ if(browserLan){
+  const board=document.createElement('button');board.type='button';board.textContent='局域网排行榜';
+  board.onclick=()=>$('rankNav').click();$('refreshRooms').after(board)
  }
  $('roomNav').onclick=showRooms;$('refreshRooms').onclick=listing;
  $('joinRoom').onclick=()=>reserve(false);$('createRoom').onclick=()=>reserve(true);
@@ -10959,14 +11021,14 @@ const squad=(()=>{
   $('start').textContent=title?(records.nick?'加入对局 · '+records.nick:'设置呼号并参战'):'返回战场';
   if(localMatch){
    $('swapMode').hidden=true;
-   $('rankNav').hidden=true;
+   $('rankNav').hidden=!browserLan||!title;
    $('roomNav').hidden=title||!status?.room;
    $('kicker').textContent=title?'LAN　/　局域网团竞':'局域网对局仍在继续';
    if(title){
     $('start').textContent='创建 / 加入房间';
     $('layer').textContent='LAN';
-    $('summary').textContent='同一局域网 · 1v1 至 4v4 · 无排行榜与录像。打开房间后可扫码邀请队友。'
-   }else $('summary').textContent='本局不上传成绩，不保存录像。'
+    $('summary').textContent=browserLan?'局域网直连 · 完赛自动上传战绩和回放，独立排名。':'同一局域网 · 1v1 至 4v4 · 无排行榜与录像。打开房间后可扫码邀请队友。'
+   }else $('summary').textContent=browserLan?'提前离开不记录 · 房主离开将解散房间':'本局不上传成绩，不保存录像。'
   }
   if(watchId&&title){$('rankNav').hidden=$('shopNav').hidden=true;$('start').textContent='进入旁观';$('summary').textContent='管理员旁观　·　空格切换视角'}
   $('shopNav').textContent='选择武器 / 改枪　·　'+guns[arsenal.data.slot].name
@@ -11007,20 +11069,28 @@ const squad=(()=>{
    if(d.blocked)return finish('参赛受限','此网络暂时不能加入联网团竞，单机模式仍可游玩。');
    if(d.you!=null){clearTimeout(timeout);me=d.you;activeRoute=d.region;refreshRoute();return}
    if(d.end){
+    if(ended)return;
+    if(browserLan){
+     $('matchLobby').disabled=true;
+     records.saveLan().then(ok=>{
+      $('matchLobby').disabled=false;
+      $('matchResult').textContent=$('matchResult').textContent.replace('正在保存…',ok?'战绩及回放已存档 · 局域网榜':'未能确认上传 · 本局可能未上榜')
+     })
+    }
     if(me===-2)return finish("旁观结束",labels[0]+"　"+status.score.join(" ∶ ")+"　"+labels[1]);
     const mine=status.players[me],side=me%2,score=status.score;
     return finish(score[0]===score[1]?'平局':score[side]>score[1-side]?'胜利':'落败',
-     'M.E.G.　'+score[0]+' ∶ '+score[1]+'　B.N.T.G.\n'+labels[side]+'　·　击杀 '+mine[13]+'　阵亡 '+mine[14]+'\n'+(localMatch?'局域网对局 · 成绩未上传':d.saved?'战绩及回放已存档':'录像保存失败'))
+     'M.E.G.　'+score[0]+' ∶ '+score[1]+'　B.N.T.G.\n'+labels[side]+'　·　击杀 '+mine[13]+'　阵亡 '+mine[14]+'\n'+(browserLan?'正在保存…':offlineLan?'局域网对局 · 成绩未上传':d.saved?'战绩及回放已存档':'录像保存失败'))
    }
    if(d.reset){[p.x,p.y]=d.reset;return}
    if(d.hit){
-    b.killed=d.hit===2;b.hit=b.killed?.31:.175;
+    b.zone=d.zone;b.killed=d.hit===2;b.hit=b.killed?.31:.175;
     if(b.killed){b.notice=1.25;$('earned').textContent='击杀　+100'}
     beep(b.killed?670:430,.08,.04);return
    }
    if(d.damage!=null){b.direction=d.damage;b.flinch=1;beep(98,.24,.14);return}
    if(!d.players||me===-1||ended)return;
-   status=d;
+   status=d;if(browserLan)records.captureLan(d,me);
    for(const [x,y,z,u,v,w] of d.impacts||[])hall.impact({x,y,z},u,v,w);
    if(d.room&&me!==-2){
     if(d.room.waiting&&!wasWaiting){wasWaiting=true;pause();showRooms()}

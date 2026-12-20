@@ -449,6 +449,9 @@ body.endless #mobile #stowTouch{left:calc(4% + 78px);top:22%}
  #modelStage{min-height:24vh}
  #benchGuns button{flex:1;padding:.8em .25em}
 }
+
+#hitTick.critical{stroke:#ffce54;stroke-width:3.6}
+#hitZone{position:absolute;left:32px;top:-31px;white-space:nowrap;color:#ffdc72;opacity:0;transition:opacity .13s;font:700 15px var(--mono);text-shadow:0 1px 3px black}
 </style>
 <style>#teamBtn{color:#9cddff!important;margin-right:12px}
 #others{max-height:90dvh;overflow-y:auto;touch-action:pan-y}
@@ -764,7 +767,7 @@ body.live #siteLinks:hover{opacity:1}
  <div id="sight">
 <span id="hipReticle"><i></i><i></i><i></i><i></i></span>
  <svg id="hitTick" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-15 -15L-6 -6M6 6L15 15M15 -15L6 -6M-6 6L-15 15"/></svg>
- <div id="earned"></div></div>
+ <div id="hitZone"></div><div id="earned"></div></div>
  <div class="vitals"><b id="hpText">100</b><span><i id="lifeFill"></i></span><button id="aidCount">＋ 2</button><button id="drinkWater" aria-label="饮用杏仁水，生命加15，体力加25"></button><button id="waveBag">背包</button></div>
  <div class="ammo"><strong id="weaponTag"></strong><button id="sidearm">M / 12</button><button id="rounds">12</button><span id="stock">/ 24</span></div>
  <div id="upgrades" hidden><button id="boost1">绷带 ×2　杏仁水 ×1</button><button id="boost2">扩容 +3</button><button id="boost3">快速换弹</button></div>
@@ -842,5 +845,5 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-local.js?v=archive-live-2" onerror="sceneError()"></script>
+<script async src="./assets/archive-local.js?v=archive-live-3" onerror="sceneError()"></script>
 </body></html>
