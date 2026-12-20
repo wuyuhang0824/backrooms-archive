@@ -1,0 +1,23 @@
+assets/archive-local.js
+  s_5770c8b9d5f8a2::t_07132b8093a608 4086,4386,4388-4392,4410-4412,4420-4425,4485,6007
+index.html
+  s_5770c8b9d5f8a2::t_c67f1da5b3acb9 727,848
+sw.js
+  s_5770c8b9d5f8a2::t_0a14a9da9f887b 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "85e3509b8c3473dd29397fd14cd4e8c68419bf75",
+  "prompts": {},
+  "sessions": {
+    "s_5770c8b9d5f8a2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26995-000d-79e1-82a9-0ddd55e02176",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "huali <li.hua@hipac.cn>"
+    }
+  }
+}
