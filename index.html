@@ -156,7 +156,375 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
 .rxLabel{text-align:center;color:#ebdfbd;font:600 10px/1.65 var(--mono),monospace;letter-spacing:.08em}
 #interactions:has(#power:not([hidden])){max-width:96vw;justify-content:center;align-items:center;flex-wrap:wrap;width:max-content}
 @media(max-width:530px){#interactions:has(#power:not([hidden])){bottom:max(12%,calc(7% + 35px),env(safe-area-inset-bottom));gap:.34em}#interactions:has(#power:not([hidden])) button{padding:.55em .63em}}
-</style></head>
+#skipArrival{display:none}
+body.live.arriving #skipArrival{display:block;position:fixed;right:max(4vw,env(safe-area-inset-right));bottom:max(5vh,env(safe-area-inset-bottom));border:0;background:rgba(0,0,0,.32);padding:11px 15px;color:#fffbe7;letter-spacing:.12em;font:13px system-ui;z-index:9;touch-action:manipulation}
+#skipArrival kbd{font:12px system-ui;border:1px solid #fff8;border-radius:3px;padding:2px 5px;margin-left:6px}
+body.live.arriving :is(#play,#hud){visibility:hidden!important}
+body.live.arriving #touchPause{visibility:visible;top:max(5vh,env(safe-area-inset-top));right:max(4vw,env(safe-area-inset-right));opacity:.76}
+body.live:not(.arriving) #hud{animation:viewfinderIn .42s ease-out}
+@keyframes viewfinderIn{from{opacity:0}to{opacity:1}}
+@media(pointer:coarse){#skipArrival kbd{display:none}}
+</style><style>#bagButton{position:absolute;pointer-events:auto;left:50%;bottom:max(4.5%,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:40px;display:flex;align-items:center;gap:9px;padding:7px 13px;background:#111715ad;color:#faf4de;border:1px solid #fff4;font:600 13px system-ui;white-space:nowrap}
+#bagButton svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+#bagAlert{position:absolute;bottom:110%;left:50%;transform:translateX(-50%);color:#ffde85;text-shadow:0 1px 4px #111}
+#pack{--gold:#e9cc81;width:min(760px,94vw);max-width:none;max-height:94vh;max-height:94dvh;color:#f7f3e5;background:linear-gradient(108deg,#1d2625fa,#121817fb);border:1px solid #808377;border-top:3px solid var(--gold);padding:24px 30px 16px;box-shadow:0 20px 100px #0009;touch-action:pan-y;overscroll-behavior:contain;font:500 15px/1.45 system-ui,sans-serif;overflow:auto}
+#pack::backdrop{background:#070d0ed4}
+#pack header,#pack .packLabel,#pack .attribute div{display:flex;align-items:center;justify-content:space-between}
+#pack header{border-bottom:1px solid #eeead337;padding-bottom:15px}
+#pack small{font:12px var(--mono);letter-spacing:.15em;color:var(--gold)}
+#pack h2{font-size:26px;letter-spacing:.08em;margin:3px 0 0}
+#pack button{font-size:14px;text-align:center;padding:8px 14px;background:var(--gold);color:#191a15;font-weight:650;border:1px solid transparent}
+#pack #packClose,#pack footer button{color:#faf4de;border-color:#e2e0cf55;background:transparent}
+#pack button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#pack button:disabled{background:#e0e6dc0c;color:#adb3a9;cursor:default}
+#pack button:hover:enabled{background:#f5e5b9;color:#191a15}
+#packGrid{display:grid;grid-template-columns:1fr 1.8fr;gap:6%;margin:20px 0 0}
+#pack .packLabel{color:#c6c9bd;font-size:13px;margin-bottom:6px}
+#pack span,#pack b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#pack .attribute,#pack .supply{height:60px;display:flex;justify-content:center;flex-direction:column}
+#pack .attribute b{color:var(--tone);font-size:17px}
+#pack .attribute i{height:5px;margin-top:7px;background:linear-gradient(to right,var(--tone) var(--amount),#ffffff18 var(--amount))}
+#pack .supply{flex-direction:row;justify-content:space-between;align-items:center;border-bottom:1px solid #eeead31a;gap:10px}
+#pack .supply svg{width:28px;height:28px;stroke:#e9cc81;stroke-width:1.4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#pack .supply div{flex:1}
+#pack .supply b{color:#e9cc81;font-weight:500;font-size:14px}
+#pack .supply em{display:block;color:#b9c2ba;font:12px/1.6 system-ui}
+#packFeedback{color:#e9cc81;font-size:13px;min-height:32px;margin-top:12px}
+#pack footer{display:flex;gap:6px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #eeead336}
+#pack footer button{flex:auto;font-size:13px;padding:9px 7px}
+@media(max-width:640px){#pack{padding:14px 16px}#packGrid{grid-template-columns:1fr;gap:12px;margin-top:10px}#meters1{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#pack .attribute{height:54px;text-align:center}#pack .attribute div{flex-direction:column;font-size:13px}#pack .supply{height:56px;gap:6px}#pack .supply button{padding:9px}#pack .supply em{font-size:11px}#pack header{padding-bottom:8px}#pack h2{font-size:20px}#pack .supply svg{width:22px}}
+@media(max-height:545px){#pack{padding:9px 16px;font-size:13px}#pack header{padding-bottom:5px}#pack h2{display:inline;font-size:17px}#pack small{margin-right:15px}#packGrid{margin:6px 0 0;gap:4%}#pack .packLabel{margin:0;font-size:12px}#pack .supply,#pack .attribute{height:42px}#pack button{font-size:13px;padding:6px 11px}#packFeedback{margin-top:6px;min-height:22px;font-size:12px}#pack footer{padding-top:6px}#pack footer button{padding:7px}#bagButton{font-size:12px;bottom:4%;padding:5px 9px}}
+@media(max-width:360px){#pack .supply svg,#pack small{display:none}}
+@media(max-height:545px) and (min-width:641px){#pack footer button{font-size:12px;padding:7px 4px}}
+@media(max-width:640px){#pack footer{display:grid;grid-template-columns:repeat(4,1fr)}#pack footer button{font-size:12px;padding:9px 0}#pack footer button:last-child{grid-column:span 2}}
+#kitBar{position:absolute;bottom:max(4.6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:3px;white-space:nowrap;font:600 13px system-ui}
+#kitBar button{position:relative;left:auto;bottom:auto;transform:none;pointer-events:auto;color:#efefe2;background:#090f11bb;border:1px solid #e2e9e34a;padding:8px 11px;min-height:40px;text-align:center}
+#kitBar #fastUse{color:#ffe293;min-width:104px}
+#kitBar #fastUse:after{content:"";position:absolute;bottom:0;left:0;width:var(--used,0%);background:#f3d17e;height:2px}
+#kitBar #fastNext{min-width:42px}
+#kitBar button:active{background:#36413f}
+#kitBar button:disabled{color:#afa795}
+#kitBar #bagAlert{font-size:13px;background:#0c1114af;padding:2px 7px}
+#kitBar #bagAlert:empty{display:none}
+#play:has(#kitBar:not([hidden])) #tip{bottom:20%}
+#pack .supply kbd{color:#beb8a2;display:inline-block;font:13px var(--mono);margin-right:8px}
+@media(max-width:620px),(max-height:460px){
+ #kitBar{font-size:12px;bottom:max(3.5%,env(safe-area-inset-bottom))}
+ #kitBar button{padding:6px 8px}
+ #kitBar #bagButton svg{display:none}
+}
+@media(max-width:540px) and (orientation:portrait){
+ #kitBar{bottom:12%}
+ #kitBar #bagAlert{bottom:-61%}
+}
+#mobile #rearView{bottom:24%;right:calc(7% + 60px);touch-action:none;user-select:none}
+#mobile #jumpButton{right:calc(7% + 118px);bottom:24%;touch-action:none;user-select:none}
+#death1{
+ position:fixed;inset:0;z-index:30;overflow:hidden;isolation:isolate;
+ display:grid;place-items:center;background:#4e63b0;
+ background-image:radial-gradient(ellipse at 58% 82%,#566ec2 0%,#4c63af 56%,#364986 100%),
+ linear-gradient(#485da8,#5267b6);
+ box-shadow:inset .39vw 0 .2vw #02081c,inset -.62vw 0 .24vw #04081c;
+ color:#c5cee0;font:400 clamp(18px,min(2.77vw,3.9vh),80px)/1.2 Menlo,Consolas,"Liberation Mono",monospace;
+ white-space:nowrap;text-align:center
+}
+#tapeDropout{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;filter:blur(.36px)}
+#endTitle,#retry1 span{
+ position:relative;z-index:2;text-shadow:0 0 .07em #d6ddff3d;
+ font:inherit;color:inherit;opacity:.84;filter:blur(.03em)
+}
+#endTitle{pointer-events:none}
+#retry1{
+ position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;
+ padding-bottom:max(5vh,calc(env(safe-area-inset-bottom) + 14px));
+ touch-action:manipulation;outline:none;font:inherit;color:inherit
+}
+#retry1:active span{color:white}
+@media(max-width:350px){#death1{font-size:5.25vw}}
+@media(prefers-contrast:more){#death1 #endTitle,#retry1 span{filter:none;color:white;opacity:1;text-shadow:none;z-index:2}}
+</style>
+<style>#others{color:var(--ivory);background:#101416f7;border:1px solid #dbdbca44;width:min(470px,88vw);padding:clamp(18px,4vmin,36px);text-align:left}
+#others::backdrop{background:#050704a8;backdrop-filter:blur(6px)}
+#others small,.waveTop,#upgrades,#waveHud{font-family:var(--mono)}
+#others small,#others #bestRun,.waveTop b,#upgrades button:before,#rounds{color:#ffe395}
+#others h2{font-size:2.1em;letter-spacing:.14em;margin:.32em 0}
+#others p{font-size:15px;line-height:1.8;opacity:.86}
+#others button{margin-top:1.5em;padding:11px 16px;border:1px solid #fff5}
+#others #endlessBtn{background:#ffe395;color:#161812;margin-right:10px}
+body:not(.endless) :is(#waveHud,#armedTouch),body.endless :is(#tip,#kitBar,#signal,#levels,#datecode,#focusBox,#rec),body:has(#swim:not([hidden])) :is(#leanL,#leanR,#kneel,#prone){display:none!important}
+#mobile button{touch-action:none;user-select:none;-webkit-user-select:none}
+#mobile #leanL,#mobile #leanR{top:32%;right:18%}
+#mobile #leanR{right:calc(18% - 54px)}
+#mobile #kneel{right:calc(7% + 58px);bottom:7%}
+#mobile #prone{right:7%;bottom:7%}
+body.endless #layer{font-size:min(12.3vw,17vh)}
+#waveHud,#wound{position:absolute;inset:0;pointer-events:none}
+#waveHud{--ui:clamp(13px,2.4vmin,21px);font-size:var(--ui);color:#fffdf1;letter-spacing:.04em;text-shadow:0 1px 4px #000}
+.waveTop,.vitals,.ammo,#upgrades{display:flex;align-items:center;gap:.85em;position:absolute;background:#0e1115aa;padding:.46em .85em;border-left:2px solid #f5db87}
+.waveTop{left:50%;transform:translateX(-50%);top:5%;white-space:nowrap}
+.waveTop b,.ammo #rounds,.vitals b{font-size:1.34em}
+.vitals{bottom:6%;left:5%}.ammo{bottom:6%;right:5%}
+.vitals span{width:min(12vw,160px);background:#fff4;height:5px}
+.vitals i{display:block;height:100%;background:#e5ecce;transition:width .15s}
+#aidCount{color:#aaf4c3}
+#sight,#hitTick,#hitDir,#waveHint,#upgrades{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+#sight{font:bold 28px/1 monospace;text-shadow:0 0 3px #000,0 0 5px #000}
+#hitTick{opacity:0;color:#ffdd80;font-size:43px}
+#hitDir{width:130px;height:130px;margin:-65px;border-radius:50%;border-top:5px solid #fc7957;opacity:0}
+#wound{opacity:0;background:radial-gradient(ellipse,transparent 40%,#be1909c7)}
+#waveHint{top:20%;white-space:nowrap;color:#ffebaa}
+#waveHud button{pointer-events:auto;font:inherit;touch-action:none}
+#upgrades{top:33%;background:none;border:0;padding:0;white-space:nowrap}
+#upgrades button{background:#121719ed;color:#ffe9a3;padding:.75em;border:1px solid #eee6}
+#upgrades button:hover{background:#6b5935}
+#upgrades button:before{content:attr(data-num) '　'}
+#boost1:before{content:'1　'!important}#boost2:before{content:'2　'!important}#boost3:before{content:'3　'!important}
+#tapeActions{display:contents}
+body.endless #death1{grid-template-rows:1fr auto auto auto 1fr;gap:3.6vh}
+body.endless #endTitle{grid-row:2;letter-spacing:.08em}
+#death1 #waveResult{grid-row:3;z-index:3;font-size:clamp(13px,2.45vmin,32px);line-height:1.9;white-space:pre-line;color:#e4ebff}
+body.endless #tapeActions{grid-row:4;display:flex;gap:1.3vw;z-index:4}
+body.endless #tapeActions button{position:static;display:block;width:auto;height:auto;min-height:44px;font:inherit;font-size:clamp(14px,2.5vmin,32px);padding:.7em 1.2em;color:#e4edff;border:1px solid #c2d1ff94;background:#1b306248;touch-action:manipulation}
+body.endless #tapeActions button:is(:focus,:hover){color:#293e79;background:#e0e6fb;border-color:#fff}
+body.endless #retry1 span{opacity:1;filter:none}
+@media(max-width:430px){body.endless #tapeActions{flex-direction:column;gap:10px}body.endless #tapeActions button{width:62vw}#death1 #waveResult{max-width:93vw}}
+#drinkWater{color:#a0e3ff;min-height:32px}
+#drinkWater:disabled,#aidCount:disabled{opacity:.55}
+@media(max-width:710px){body.endless #waveHud .vitals{gap:.4em;font-size:12px;left:1%}body.endless .vitals span{width:6vw}body.endless #waveHud .ammo{right:1%}}
+@media(max-width:520px){body.endless #waveHud .vitals{bottom:9%}body.endless #waveHud .ammo{bottom:2%}}
+#mobile #fireRight,#mobile #fireLeft{font-size:15px;border:2px solid #fff9;width:65px;height:65px;background:#d1bc753b}
+#fireLeft{left:9%;top:25%}#fireRight{right:4%;bottom:34%}
+#mobile #aimTouch{right:calc(4% + 78px);bottom:36%}
+#mobile #reloadTouch{right:4%;bottom:calc(34% + 76px)}
+#mobile #inspectTouch{left:3%;top:46%}
+#mobile button.pressed,#mobile button:active{background:#e6c4796e}
+body:has(#mobile:not([hidden])) #mobile button:not(#fireRight,#fireLeft){font-size:12px;width:42px;height:42px;padding:0}
+body:has(#mobile:not([hidden])) #mobile #stick{bottom:17%;left:7%}
+body:has(#mobile:not([hidden])) #touchPause{right:3%;top:4%}
+body:has(#mobile:not([hidden])) #touchLight{right:calc(3% + 50px);top:4%}
+body:has(#mobile:not([hidden])) #rearView{right:calc(3% + 100px);top:4%}
+body:has(#mobile:not([hidden])) #leanL{right:calc(4% + 115px);top:24%}
+body:has(#mobile:not([hidden])) #leanR{right:calc(4% + 66px);top:24%}
+body:has(#mobile:not([hidden])) #mobile #jumpButton{bottom:15%;right:4%}
+body:has(#mobile:not([hidden])) #mobile #kneel{bottom:15%;right:calc(4% + 52px)}
+body:has(#mobile:not([hidden])) #mobile #prone{bottom:15%;right:calc(4% + 104px)}
+body.endless:has(#mobile:not([hidden])) :is(#battery,#clock,#tape){visibility:hidden}
+body:has(#mobile:not([hidden])) :is(.vitals,.ammo){bottom:2%;padding:.3em .55em;gap:.48em}
+body:has(#mobile:not([hidden])) .waveTop{top:3%;left:4%;transform:none;font-size:13px}
+body:has(#mobile:not([hidden])) #waveHint{top:18%;font-size:13px}
+body:has(#mobile:not([hidden])) #upgrades{top:46%;flex-direction:column;gap:4px}
+body:has(#mobile:not([hidden])) #upgrades button{padding:.65em 1em}
+@media(max-width:590px){
+ body:has(#mobile:not([hidden])) .waveTop{top:11%;left:50%;transform:translateX(-50%)}
+ body:has(#mobile:not([hidden])) #touchPause{top:3%}
+ #mobile #inspectTouch{top:39%}
+ body:has(#mobile:not([hidden])) .vitals{left:2%;font-size:12px}
+ body:has(#mobile:not([hidden])) .ammo{right:2%;font-size:12px}
+ body:has(#mobile:not([hidden])) #mobile #prone{bottom:9%;right:4%}
+ #mobile #fireRight{right:3%}
+ #waveHud .vitals span{width:8vw}
+ #mobile #aimTouch{right:4%;bottom:26%}
+}
+
+body.endless #interactions{bottom:21%}
+body.endless #interactions button{padding:.54em 1.1em;background:#141916e0;color:#ffe198}
+body.endless #waveBag,body.endless #rounds,body.endless #sidearm,body.endless #aidCount{min-height:30px}
+body.endless #waveHud #aidCount{min-width:38px}
+body.endless #mobile #fireLeft{left:4%;top:20%}
+@media(max-height:400px){
+ body.endless #mobile #inspectTouch{top:44%;left:1%}
+ body.endless #mobile #stick{bottom:16%;left:7%}
+ body.endless #mobile #leanL,body.endless #mobile #leanR{top:19%}
+ body.endless #mobile #reloadTouch{top:32%;right:3%}
+ body.endless #mobile #fireRight{bottom:33%}
+}
+@media(max-height:342px){
+ body.endless #mobile #fireLeft{width:53px;height:53px}
+ body.endless #mobile #inspectTouch{top:42%;left:0}
+}
+body.endless #mobile #stowTouch{left:calc(4% + 78px);top:22%}
+#waveHud.critical #hpText{color:#ff8c73}
+#waveHud.critical #lifeFill{background:#ff8c73}
+#waveHud.backward #sight{visibility:hidden}
+
+#sight{transition:color .1s,text-shadow .1s}
+#sight.irons{color:transparent;text-shadow:none}
+#sight.irons #hitTick{color:#fff5da;text-shadow:0 0 3px #151310}
+#sight{width:0;height:0}
+#sight.irons #hipReticle{opacity:0}
+#hipReticle{--gap:10px;transition:opacity .09s}
+#hipReticle i{position:absolute;left:-1px;top:-1px;width:2px;height:8px;background:#fff9ea;box-shadow:0 0 2px #121312;transform-origin:1px 1px;transform:rotate(var(--angle,0deg)) translateY(var(--gap))}
+#hipReticle i:nth-child(2){--angle:90deg}
+#hipReticle i:nth-child(3){--angle:180deg}
+#hipReticle i:nth-child(4){--angle:270deg}
+#hitTick{width:36px;height:36px;stroke:#fff;stroke-width:2.3;fill:none;filter:drop-shadow(0 1px 1px #1a1813)}
+#hitTick.lethal{stroke:#ff5043;stroke-width:3.6;width:42px;height:42px}
+#earned{position:absolute;left:32px;top:18px;font:700 clamp(13px,1.6vmin,18px) var(--mono);white-space:nowrap;color:#ffe4a2;transition:opacity .1s}
+#shopBtn{color:#ffdf8c;border-left:1px solid #fff5;padding:.35em 0 .35em .85em}
+#weaponTag{font-size:.85em;color:#f4e6cf}
+#shopBtn:disabled,#shopNav:disabled{opacity:.5}
+#armory{width:min(885px,95vw);box-sizing:border-box;color:#f8f7ec;background:linear-gradient(110deg,#1e2427,#0d1115);border:1px solid #b8af9159;padding:clamp(14px,3.5vmin,34px);max-height:94dvh;overflow:auto;font:15px var(--mono);text-align:left}
+#armory::backdrop{background:#05080aad;backdrop-filter:blur(7px)}
+.armHeader,#gunList header{display:flex;align-items:center;gap:1em}
+.stockmark{font-size:11px;letter-spacing:.2em;color:#eac781}
+#armTitle{margin:.25em 0;font-size:2em;letter-spacing:.1em}
+#balance{margin-left:auto;color:#ffe2a1;font-size:1.18em}
+#exitShop{padding:.55em .85em;border:1px solid #fff4}
+#gunList{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:1em 0}
+#gunList article{display:flex;flex-direction:column;min-width:0;padding:1em;border:1px solid #ccd1cb35;background:radial-gradient(ellipse at 55% 44%,#475051,#22292b 68%)}
+#gunList article.issued{border-color:#edcd88;background:radial-gradient(ellipse at 55% 44%,#57564c,#2e302c 68%)}
+#gunList header{justify-content:space-between;font-size:.78em;color:#c8cdc8}
+#gunList small{color:#ffde93;font-size:1em}
+#gunList h3{font:bold 1.66em var(--mono);margin:.56em 0}
+#gunList img{display:block;width:100%;height:auto;filter:drop-shadow(0px 10px 9px #0008)}
+#gunList p{line-height:1.8;color:#e5e5d9;font-size:.89em}
+#gunList button{padding:.75em .2em;text-align:center;font:700 1em var(--mono);color:#1f211c;background:#f7d789}
+#gunList button:disabled{background:#0f1517ab;color:#bdc3bf}
+#gunList .issued button{color:#ffe0a3}
+#gunList button:not(:disabled):hover{background:#ffedc0}
+#shopNote{color:#cad0c8;font-size:.9em;line-height:1.5}
+@media(max-height:500px){
+ #armory{font-size:12px}
+ #gunList{margin:.55em 0;gap:7px}
+ #armTitle{font-size:1.45em}
+ #gunList article{padding:.76em}
+ #gunList h3{font-size:1.45em;margin:.17em 0}
+ #gunList img{height:21vh;object-fit:contain}
+ #gunList p{margin:.5em 0;line-height:1.4}
+ #gunList button{padding:.52em 0}
+}
+@media(max-width:590px){
+ #gunList{grid-template-columns:1fr}
+ #gunList img{height:100px;object-fit:contain}
+ #armory{font-size:12px}
+ #weaponTag{display:none}
+ .waveTop{gap:.51em;padding:.3em .5em}
+}
+
+#armory [hidden]{display:none!important}
+#swapBench{padding:.55em .85em;border:1px solid #ddbf7c;color:#ffe0a3}
+#armory.workshop{width:min(1090px,96vw);background:linear-gradient(126deg,#20292c,#101719 70%);padding:clamp(12px,3vmin,30px)}
+#bench{margin:1em 0}
+.railTabs{display:flex;gap:3px;border-bottom:1px solid #adb8b540}
+.railTabs button{padding:.68em 1.5em;background:#a3c2c711;color:#ccd4d3;min-width:0}
+.railTabs button[aria-pressed=true]{color:#ffdd93;box-shadow:inset 0 -2px #ffd683;background:#ebc36a1f}
+.benchGrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(268px,1fr);gap:1em;margin-top:.85em}
+.benchLeft,.benchRight{display:flex;flex-direction:column;gap:.68em;min-width:0}
+#modelStage{position:relative;min-height:clamp(196px,35vh,395px);flex:1;background:linear-gradient(#bad1d009 1px,transparent 1px),linear-gradient(90deg,#bad1d009 1px,transparent 1px),radial-gradient(ellipse at 54% 42%,#526065,#182124 84%);background-size:36px 36px,36px 36px,auto;border:1px solid #c5dddd38}
+#partView{position:absolute;width:100%;height:100%;inset:0;cursor:grab;touch-action:none;filter:drop-shadow(3px 9px 7px #0006)}
+#partView:active{cursor:grabbing}
+#modelStage small,#modelName,#centerPart{position:absolute;left:1em;bottom:.9em;color:#d6e3dfaa;font-size:.8em;pointer-events:none}
+#modelName{bottom:auto;top:.9em;color:#fce2a5;letter-spacing:.1em}
+#centerPart{left:auto;right:1em;pointer-events:auto;border:1px solid #fff4;padding:.35em .7em;color:#fff}
+#benchData{display:grid;grid-template-columns:repeat(4,1fr);font-size:.78em;color:#c7d5d4}
+#benchData div{padding:.32em .6em;border-left:2px solid #748183}
+#benchData b{display:block;font-size:1.3em;color:white;margin-top:.3em}
+#partSlots button{flex:1;padding:.66em .3em}
+#partOptions{display:grid;gap:.45em}
+#partOptions button{display:grid;grid-template-columns:1fr auto;gap:.35em;padding:.84em .8em;background:#adbfc00d;text-align:left;border:1px solid #afc7c528;line-height:1.4}
+#partOptions span{color:#f4d998;font-size:.84em}
+#partOptions small{grid-column:1/-1;color:#bbcbce}
+#partOptions button[aria-pressed=true]{background:#e7bf6815;border-color:#e6c784}
+#applyPart{margin-top:auto;background:#f8da94;color:#12191a;padding:.87em;font-weight:700}
+#applyPart:disabled{background:#243032;color:#b9c9c7}
+#bench button:not(:disabled):hover,#swapBench:hover{filter:brightness(1.25)}
+@media(max-height:535px){
+ #bench{margin:.5em 0}
+ #armory.workshop{font-size:12px;padding:10px 14px}
+ #armory.workshop .stockmark{display:none}
+ .benchGrid{margin-top:.5em;gap:.75em;grid-template-columns:1.65fr minmax(250px,1fr)}
+ #modelStage{min-height:134px}
+ #partOptions button{padding:.34em .56em;gap:.12em}
+ #partOptions:has([data-part="8"]){gap:3px}
+ #partOptions:has([data-part="8"]) button{line-height:1.24;padding:.26em .5em}
+ #benchData div{padding:.1em .45em}
+ #applyPart,.railTabs button,#partSlots button{padding:.5em .8em}
+ .benchLeft,.benchRight{gap:.4em}
+}
+@media(max-width:660px) and (orientation:portrait){
+ .benchGrid{grid-template-columns:1fr}
+ #armory .armHeader{gap:.5em;flex-wrap:wrap}
+ #armory .stockmark{display:none}
+ #armTitle{font-size:1.45em}
+ #modelStage{min-height:24vh}
+ #benchGuns button{flex:1;padding:.8em .25em}
+}
+</style>
+<style>#teamBtn{color:#9cddff!important;margin-right:12px}
+#others{max-height:90dvh;overflow-y:auto;touch-action:pan-y}
+#others h3{margin:1em 0 0;color:#b4dcf4;border-top:1px solid #fff3;padding-top:1em}
+#others p{margin:.5em 0}
+#teamHUD{position:fixed;inset:0;z-index:6;pointer-events:none;color:#fff;font:clamp(12px,2vmin,20px) var(--mono);text-shadow:0 1px 4px #000}
+#teams{display:flex;justify-content:center;align-items:stretch;margin:3vh auto 0;width:fit-content;letter-spacing:.07em}
+#teams span,#teams div{background:#0b151cee;display:flex;align-items:center;font-weight:bold;gap:.8em;padding:.35em 1em}
+#teams div{flex-direction:column;gap:0;font-size:.85em}
+#teams b{font-size:1.55em}
+#teams small{color:#ddc897}
+#teams span:first-child{color:#a3e1ff;border-bottom:3px solid #53beff;background:linear-gradient(90deg,#1733458f,#193d54)}
+#teams span:last-child{color:#ffbe93;border-bottom:3px solid #fb804c;background:linear-gradient(90deg,#5b2f1e,#4322138a)}
+#identity,#feed{position:absolute;top:14%;padding:6px 12px;background:#090f14a0}
+#identity{left:3%}#feed{right:3%}#feed:empty{display:none}
+#respawning{position:absolute;inset:0;display:grid;place-items:center;white-space:pre-line;text-align:center;background:radial-gradient(#060c1788,#040912dd);font-size:1.4em;line-height:2}
+#matchEnd{color:#f2f1e7;background:#10171bf7;border:1px solid #ffe39573;width:min(90vw,490px);text-align:left;padding:30px;line-height:1.8}
+#matchEnd::backdrop{background:#04080999}
+#matchResult{white-space:pre-line}
+#matchEnd button{border:1px solid #dbc68188;padding:7px 16px;margin:8px}
+#matchLobby{background:#ffe395;color:#121819}
+body.team :is(.waveTop,#aidCount,#drinkWater,#waveBag,#bagPause,#bagButton,#waveHint){display:none!important}
+body.team #summary{max-width:min(73vw,620px);line-height:1.6;white-space:normal}
+body.team #layer{font-size:min(15vw,16vh)}
+body.team #rankNav small{font-size:.65em}
+@media(max-width:650px){#identity,#feed{font-size:11px;top:16%}#feed{top:23%}#teams span{padding:.35em .5em}}
+#rooms{color:#ebeee9;background:#10171bf9;border:1px solid #6e8089;width:min(92vw,700px);max-height:90dvh;overflow:auto;touch-action:pan-y;padding:clamp(14px,3vw,30px);font:15px/1.55 var(--mono);text-align:left}
+#rooms::backdrop{background:#06090ec9}
+#rooms :is(button,input,select){background:#16242c;color:inherit;padding:8px 10px;font:inherit;letter-spacing:0;margin:4px 3px 4px 0;border:1px solid #647984;max-width:100%;border-radius:2px;box-sizing:border-box}
+#rooms :is(button:hover,.primary){color:#111b20;background:#ffe29a;cursor:pointer}
+#rooms input:not([type=checkbox]),#rooms select{width:100%;touch-action:auto;user-select:text}
+#rooms label,.rhead,#roster div{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
+#rooms label{justify-content:flex-start}
+#rooms h2,#rooms h3{margin:10px 0}#rooms h3{height:45px}
+#rooms small,#roomMsg{color:#ffda82}#rooms p{font-size:13px;line-height:1.6;margin:12px 0 0}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#roomList{max-height:135px;overflow:auto;touch-action:pan-y;color:#afc6cf}#roomList button{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#roster div{padding:5px 0;border-bottom:1px solid #ffffff22}
+#roster{margin:14px 0}
+#netLag,#switchEye{position:fixed;z-index:14;left:3.2vw;bottom:max(3vh,env(safe-area-inset-bottom));color:#f5f2dd;background:#0a1119aa;font:700 clamp(13px,1.8vmin,21px) var(--mono);letter-spacing:.09em;padding:5px 9px;text-shadow:1px 0 #a34532,-1px 0 #297591;pointer-events:none}
+#switchEye{left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer}
+body.watching :is(.waveTop,#crosshair,#ammo,#mobile>*:not(#touchPause)){display:none!important}
+@media(max-width:540px){.rcols{display:block}#rooms h3{height:auto}}
+
+#netLag{font-size:clamp(1px,.16vmin,2px);image-rendering:pixelated;bottom:1.3vh;padding:1px 5px;background:transparent}
+body.watching #waveHud{display:none!important}
+
+#routeBox:not([hidden]){display:flex;gap:7px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #64798455;padding-bottom:6px;margin-bottom:8px}
+#rooms #netRoute{width:auto;flex:1;min-width:170px}
+#routeLabel{color:#c1ced5;font-size:13px}
+#remeasure:disabled{opacity:.6}
+</style>
+<style>#rankNav{color:#ffe395}
+#rankNav small{font:normal .61em var(--mono);letter-spacing:.02em;max-width:38vw;margin-left:1em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rankBoard,#tapePlayer{font:15px/1.55 var(--mono);background:#101619f7;color:#f4f2df;border:1px solid #d8ce9f4f;letter-spacing:.04em;padding:clamp(16px,3.8vmin,32px);touch-action:pan-y}
+#rankBoard{width:min(570px,95vw);max-height:93dvh;overflow-y:auto;text-align:left;box-shadow:0 15px 90px #0008}
+#rankBoard::backdrop{background:#050704b0;backdrop-filter:blur(6px)}
+#rankBoard header,#rankBoard form,#tapePlayer div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#rankBoard header small,#rankBoard tr:first-child td,#rankLeave,#tapeInfo{color:#ffe395}
+#rankBoard h2{font-size:clamp(24px,4vmin,36px);margin:.25em 0 .6em;letter-spacing:.1em}
+#rankBoard p{color:#c4c7c5;font-size:13px;margin:.9em 0}
+#rankScroll{max-height:34vh;min-height:86px;overflow-y:auto;touch-action:pan-y}
+#rankScroll table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right}
+#rankScroll :is(th,td){padding:8px 4px;border-bottom:1px solid #fff2}
+#rankScroll th{color:#acb1b0;font-size:12px;background:#171e21;position:sticky;top:0}
+#rankScroll :nth-child(2):is(th,td){text-align:left;overflow-wrap:anywhere;width:43%}
+#rankBoard input{flex:1;min-width:0;font:16px var(--mono);color:inherit;background:#050707;border:1px solid #fff3;padding:10px;user-select:text}
+#rankJoin,#tapePlay{background:#ffe395;color:#111618;font-weight:bold;padding:10px 14px}
+#rankBoard button,#tapePlayer button{min-height:36px;touch-action:manipulation}
+#tapePlayer{position:fixed;z-index:100;bottom:2.5vh;left:50%;transform:translateX(-50%);width:min(92vw,680px);padding:12px 18px;background:#081013d9}
+#tapeSeek{width:100%;margin:6px 0;accent-color:#ffe395;touch-action:none}
+#tapePlayer output{flex:1}
+body.reviewing :is(#hud,#menu,#play,#shade,#mobile,#death1,#fade,#waveHud,#tip,#armedTouch){display:none!important}
+@media(max-width:520px){#rankBoard,#tapePlayer{font-size:12px}#rankBoard form,#tapePlayer div{gap:6px}#rankJoin,#tapePlay{padding:9px}#rankNav small{max-width:40vw}}
+</style>
+</head>
 <body>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
 <div id="hud" aria-hidden="true">
@@ -165,17 +533,104 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  <canvas id="levels"></canvas><canvas id="datecode"></canvas>
  <div id="focusBox"><svg viewBox="0 0 112 80" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 2H2V18 M95 2H110V18 M2 62V78H17 M110 62V78H95"/></svg></div>
 </div>
+<dialog id="armory" aria-labelledby="armTitle">
+ <div class="armHeader"><div><div class="stockmark">M.E.G.　 /　 B3　　ARMORY</div><h2 id="armTitle">武器库</h2></div><b id="balance"></b><button id="swapBench" hidden>局外改枪</button><button id="exitShop" autofocus>返回　×</button></div>
+ <div id="gunList"></div>
+ <section id="bench" hidden>
+  <div id="benchGuns" class="railTabs"></div>
+  <div class="benchGrid">
+   <div class="benchLeft">
+    <div id="modelStage">
+     <canvas id="partView" aria-label="武器改装预览，拖动旋转"></canvas>
+     <span id="modelName"></span><button id="centerPart">复位</button>
+     <small>拖动旋转　 /　 滚轮缩放</small>
+    </div>
+    <div id="benchData"></div>
+   </div>
+   <div class="benchRight">
+    <div class="railTabs" id="partSlots"></div>
+    <div id="partOptions"></div>
+    <button id="applyPart"></button>
+   </div>
+  </div>
+ </section>
+ <div id="shopNote" role="status"></div>
+</dialog>
+
+<dialog id="rankBoard" aria-labelledby="rankTitle">
+ <header><small>B3　/　ENDLESS　·　TOP 20</small><button id="closeRank" aria-label="关闭">关闭 ×</button></header>
+ <h2 id="rankTitle">全网纪录</h2>
+ <div id="rankScroll"><table><thead><tr><th>排名</th><th>玩家</th><th>波次</th><th>击杀</th><th>积分</th></tr></thead>
+ <tbody id="rankRows"></tbody></table><p id="rankNote" role="status">正在读取…</p></div>
+ <p>按到达波次、击杀、本局积分排序。同名只显示最佳成绩。</p>
+ <form id="rankForm">
+  <label for="rankName">参赛昵称</label>
+  <input required id="rankName" autocomplete="nickname" maxlength="16" placeholder="最多 16 字">
+  <button id="rankJoin">参加排名</button>
+ </form>
+ <p id="rankInfo" role="status"></p>
+ <button id="rankLeave" hidden>退出排名，恢复本机挑战</button>
+</dialog>
+<section id="tapePlayer" hidden>
+ <div id="tapeInfo">正在调取录像…</div>
+ <input type="range" aria-label="回放时间" id="tapeSeek" min="0" max="1" value="0">
+ <div><button id="tapePlay">播放</button><output id="tapeClock"></output>
+ <button id="tapeSpeed">1×</button><button id="tapeBack">关闭回放</button></div>
+</section>
+<div id="teamHUD" hidden>
+ <div id="teams"><span>M.E.G. <b id="megCount">0</b></span><div><b id="teamTime">05:00</b><small>目标 30</small></div><span><b id="bntCount">0</b> B.N.T.G.</span></div>
+ <div id="identity"></div><div id="feed"></div><div id="respawning" hidden></div>
+</div>
+<dialog id="matchEnd"><small>ARCHIVE　 /　 B3</small><h2 id="matchTitle"></h2><p id="matchResult"></p><button id="matchLobby">返回战备</button><button id="matchExit">返回原版</button></dialog>
+<canvas hidden id="netLag" aria-label="网络延迟"></canvas>
+<button hidden id="switchEye">切换观察　›</button>
+<dialog id="rooms">
+ <div class="rhead"><small>ARCHIVE　/　B3 NETWORK</small><button id="roomsBack">返回</button></div>
+ <h2 id="roomHeading">自定义房间</h2>
+ <div id="routeBox"><span id="routeLabel"></span><select id="netRoute" aria-label="选择对局线路"><option value="">自动选线</option><option value="N">东北亚</option><option value="S">东南亚</option><option value="W">原线路</option></select><button id="remeasure">重新测速</button></div>
+ <section id="chooseRoom">
+  <label>呼号<input id="roomNick" maxlength="16" placeholder="输入参战呼号"></label>
+  <div class="rcols">
+   <div><h3>创建房间</h3><input id="roomName" maxlength="18" placeholder="房间名称">
+    <select id="roomSize"><option value="8">4 对 4　/　8 人</option><option value="6">3 对 3　/　6 人</option><option value="4">2 对 2　/　4 人</option><option value="2">1 对 1　/　2 人</option></select>
+    <input id="createPwd" autocomplete="new-password" type="password" maxlength="32" placeholder="房间密码 · 可留空">
+    <button id="createRoom" class="primary">创建房间</button></div>
+   <div><h3>加入房间 <button id="refreshRooms">刷新</button></h3>
+    <div id="roomList"></div>
+    <input id="roomCode" maxlength="6" placeholder="输入或选择房间号">
+    <input id="joinPwd" autocomplete="off" type="password" maxlength="32" placeholder="房间密码">
+    <button id="joinRoom" class="primary">加入房间</button></div>
+  </div>
+  <p>房主手动开局，空位由 AI 补齐。会保存参战呼号、战绩、网段标识和回放，不计入公开榜。</p>
+ </section>
+ <section id="inRoom" hidden><div id="roomStatus"></div><div id="roster"></div>
+  <div id="hostTools"><button class="primary" id="launchRoom">开始对局</button>
+   <button id="lockRoom">锁定房间</button><button id="closeRoom">解散房间</button>
+   <div><input type="password" id="changePwd" maxlength="32" placeholder="新密码 · 留空取消密码"><button id="setPwd">更新密码</button></div>
+  </div>
+  <button id="leaveRoom">退出房间</button>
+ </section>
+ <p id="roomMsg" role="status"></p>
+</dialog>
+
+<dialog id="others"><small>OTHER MODES　 /　 01</small><h2>无尽生存</h2><p>B3 地下车库。抵挡一波又一波的实体，清场后选择补给。局外改装配件，局内击杀赚取积分。</p><small id="bestRun"></small><br><button id="endlessBtn">进入无尽生存</button><h3>阵营团竞　 /　 4 × 4</h3><p>M.E.G. 对抗 B.N.T.G.，真人在线，AI 补位，保留枪械重生。</p><button id="teamBtn">进入阵营团竞</button>
+<button id="closeOther">返回</button></dialog>
 <section id="menu">
  <div class="kicker flex" id="kicker">后室　/　THE BACKROOMS</div>
  <h1 id="layer">LEVEL 0</h1>
  <div id="summary" hidden></div>
- <nav id="nav"><button id="start" class="sel">开始探索</button><button id="review" hidden>探索记录</button><button id="settings">相机与声音</button><button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
+ <nav id="nav"><button id="start" class="sel">开始探索</button><button hidden id="roomNav">自定义房间</button><button hidden id="rankNav">全网纪录<small id="rankBest"></small></button>
+<button hidden id="shopNav">武器库</button><button id="swapMode">其他模式</button>
+<button id="bagPause" hidden>随身物资</button>
+<button id="review" hidden>探索记录</button><button id="settings">相机与声音</button><button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
 </section>
 <section id="panel" hidden>
  <section id="tape37" hidden></section><div id="config">
  <h2>相机与声音</h2><div class="row">找门导航<button id="doorNav" aria-label="找门导航" aria-pressed="false">已关闭</button></div>
  <div class="row">操作方式<button id="inputMode">自动识别　›</button></div>
  <label>渲染质量<button id="quality">高画质</button></label>
+ <div class="row">最高光影<button id="ultra" aria-pressed="false">已关闭</button></div>
+ <small id="ultraNote" style="display:block;margin:.24em 0 .85em;line-height:1.55">开启 Level 0 间接光照、湿地毯反射。建议独立显卡开启。</small>
  <div class="row">取景器显示<button id="osd">完整　›</button></div>
  <label>鱼眼强度<input id="lens" type="range" min="0" max="1" step=".05"></label>
  <label>录像噪点<input id="noise" type="range" min="0" max="1.7" step=".05"></label>
@@ -190,20 +645,33 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  </div>
  <div id="help" hidden>
  <h2>操作说明</h2>
- <p>可在「相机与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 E 开门或阅读，R 拿取，Q 举到眼前或放低，G 收起或开启。手机点击互动按钮。模型加载期间可直接使用备用表盘。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
+ <p>可在「相机与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 F 拿取、开门或阅读，X 举到眼前或放低，G 收起或开启。手机点击互动按钮。模型加载期间可直接使用备用表盘。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
  <div id="keys">
  <div class="row">移动 / 快跑<kbd>W A S D　/　Shift</kbd></div>
  <div class="row">环顾四周<kbd>鼠标 / 方向键</kbd></div>
  <div class="row">重新锁定鼠标<kbd>点击画面</kbd></div>
  <div class="row">切换取景器<kbd>V</kbd></div>
+ <div class="row">跳跃 / 助跑跳<kbd>空格 或 J</kbd></div>
  <div class="row">深水下潜 / 上浮<kbd>C　/　空格</kbd></div>
- <div class="row">手电筒<kbd>F</kbd></div>
+ <div class="row">交互 / 拿取<kbd>F</kbd></div>
+ <div class="row">左探 / 右探<kbd>按住 Q / E</kbd></div>
+ <div class="row">蹲下 / 卧倒 / 回头<kbd>C / Z / 按住 H</kbd></div>
+ <div class="row">背包 / 快捷使用 / 轮换<kbd>Tab / 5 / T</kbd></div>
+ <div class="row">射击 / 瞄准 / 换弹<kbd>左键 / 按住右键 / R</kbd></div>
+ <div class="row">收放手枪 / 射击模式 / 检视<kbd>4 / B / I</kbd></div>
+ <div class="row">手电筒<kbd>U</kbd></div>
  <div class="row">暂停 / 返回<kbd>Esc</kbd></div>
  </div>
- <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑。右手滑动屏幕转向。深水中按住下潜或上浮。点击照明按钮开关手电筒。</p>
+ <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑，保持摇杆并用右手点「跳跃」可助跑跳。右手滑动屏幕转向。深水中按住下潜或上浮。点击照明按钮开关手电筒。陆地上点蹲或卧，按住左探或右探。无尽生存可用左右射击键，点瞄准切换，点单发或连发切换模式，点弹量换弹，点枪套收放手枪，点加号包扎，点杏仁水饮用。</p>
  <p>崇高里没有实体，也没有溺水倒计时。暂停后可查看「探索记录」。留意静止时的水面、拱廊里的声音和深水下的光线。异常事件为游戏改编。Level 0 到崇高的单向切入是本游戏的改编。</p>
  <p>按 M 可单独开关音乐。手机可在暂停后打开「相机与声音」。</p>
-<details><summary>音乐与许可</summary><p>Quattro · <a href="https://quattro.bandcamp.com/album/the-backrooms-ost-remastered">The Backrooms OST (Remastered)</a> 中的 Main Theme 与 Wandering, I.。专辑说明为 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>，页面及本作音乐剪辑采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</p>
+<details><summary>Level 0 建筑与环境</summary><p>结构参考后室中文维基的 <a href="https://backrooms-wiki-cn.wikidot.com/latest%3Alevel-0">Level 0《阈界》</a>。深坑回落、红室循环和离开后的空间变化为游戏改编。普通水渍不会触发切入。</p></details>
+<details><summary>Level 1 · 宜居地带</summary><p>在黄墙上找一道边缘闪动的深色裂缝。正对裂缝持续往前走，切入天鹰段。靠近板条箱按 F 开盖，低头查看后再按 F 拾取。手机点屏幕提示。按 Tab 或点背包查看属性和使用物资，背包打开时探索暂停，使用后继续。按 5 快速使用当前物资，T 切换，背包内数字键 1 至 5 分别使用杏仁水、罐头、电池、绷带和矿泉水。手机点屏幕下方的物资名使用。满体力通常可冲刺约 18 秒，群追中约 33 秒。遭遇追逐时会获得短暂的冲刺余量。缺水或饥饿时恢复变慢，耗尽后健康持续下降。健康过低时无法奔跑，昏厥在同层重生，保留物资。手电需更换电池，电量与录像机分开计算。停电时若遇单只笑魇，关灯并避免跑动或开箱。若多只同时逼近，按住 Shift 或推满摇杆奔跑，利用转角甩开它们。按住 H 或手机的「回头」键观察身后，松开回正。桌面、柜顶和搁板上的物资可直接拾取。绿色出口灯下的推门可进入小径。小径中的服务台可交易或补给，回到过道前先补充体力。花园段不宜久留，衔尾段避开漏电设施。被抓后可从天鹰段重试，会失去一件物资。若有手臂从通风口伸出，用手电照射它。</p><p>搜索板条箱和普通后备箱，最多第三个新容器会出现电梯钥匙。取出物资后再次交互拿走钥匙。对准面板按 F 插钥匙，再按亮起的下一层按钮。每次下行消耗一把钥匙。B1 只能到 B2，再找一把才能到 B3。B3 是最底层。停电时电梯会停运。推开 SERVICE 门，直接走进安全补给区，沿原路返回。手机点屏幕交互提示。</p><p>在车尾按 F 开后备箱，打开后再按 F 拿走物资。若尾灯异常闪动或车内有异响，请远离。</p><p>改编自 <a href="https://backrooms-wiki-cn.wikidot.com/level-1">Level 1「宜居地带」</a>，Praetor3005、DivineAtlas，译者 ShorterIsBetter9、Linw5、whitelu、MC13min、wild ghost377。遵循 CC BY-SA 3.0。异常墙的外观与百窗庭入口位置为游戏改编。</p></details>
+<details><summary>办公走廊与宜居地带 · 素材出处</summary><p>小径防火门改自 <a href="https://3dassets.dev/assets/hotel-and-resort-operations-corridor-fire-door-module-95fdcb74">3DAssets.dev</a> 的 CC0 模型。车辆、轿厢门框、木门、黄铜门把、铁钥匙、车兽颌骨、仓储货架、脚手架、格栅、断路器箱、变压器、机床、工具柜、万用表、老电脑、电话、文件柜、灭火器和台钳改自 <a href="https://mint.gg/free-3d-models">Mint</a> 的 CC0 模型。发电机、钢架、手工具、记录板和纸箱来自 Poly Haven。拉丝金属来自 ambientCG。电梯、开锁、木门、后备箱和放电使用 Freesound 的 CC0 录音。开场办公室采用 Poly Haven 的金属办公桌、椅子、木柜、折臂灯、便笺、文具和挂钟模型。使用 <a href="https://polyhaven.com/">Poly Haven</a> 的模块化线缆、接线盒、墙壁开关、金属办公桌、木柜、钢架货架、旧椅、工具箱、医疗箱、路障、板条箱、油桶、工业管线、推车、配电箱、窗轨、木桌和灯具，MakeHuman 的前臂网格与皮肤贴图，以及 <a href="https://cc0materials.com/materials/old-dirty-rusty-glass">CC0 Materials</a> 的玻璃粗糙度贴图。混凝土脚步使用 movingplaid 的 concrete_step_1–4（CC BY 4.0），呼吸、衣物摩擦和电气声使用 josephjcox、xkeril 和 mmaruska 的现场录音（CC0）。游戏中做了变速和混响处理。详见 <a href="./assets/court/sources.txt">素材与许可清单</a>。</p></details>
+<details><summary>无尽生存 · B3</summary><p>原版进度单独保存。按住右键瞄准时可用左键射击。冲刺时先抬枪再开火。腰射会散布，完全开镜时无随机散布。按 K 或点积分打开武器库，枪械仅本局有效，死亡后需重新购买。配件永久解锁，按枪保存方案，只能在无尽生存主菜单改装。空仓换弹需要额外的复进动作，保留余弹换弹更快。清场后按 1、2、3 或点击补给选项，超时默认领取急救包。发光补给箱可补充弹药。按 6 或点杏仁水恢复 15 生命、25 体力。每通过两波获得一瓶。随波次增加，实体会加速、变得更耐打，增援间隔缩短。第 5 波起每 5 波停电。健康归零结束本局，保留最高纪录和积分余额。MP5 可装 4 倍光学镜，镜内独立放大，镜外保留原视野。瞄具和消音器模型改编自 GC_3D_ART 的 <a href="https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7">ACOG Scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/sig-sauer-romeo3-reflex-sight-a099c1db8ceb457aa5d1a44e967cb941">Sig Sauer Romeo3 Reflex Sight</a>、3DGunsmith 的 <a href="https://sketchfab.com/3d-models/eotech-xps2-1-holographic-scope-85bafd78f4ca4b8c85d8cc63637cd37d">EOTech XPS2-1 holographic scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/rugged-obsidian-9mm-suppressor-3668af4111b7418dbf16dcc0285b69a7">Rugged Obsidian 9mm Suppressor</a>，按 CC BY 4.0 使用，已调整网格、贴图和镜片。G17 改编自 3dvachevsky 的 <a href="https://sketchfab.com/3d-models/g17-9mm-pistol-b4136758508c486cadcd96c74d7882b8">G17 9mm Pistol</a>，MP5 改编自 Siedh 的 <a href="https://sketchfab.com/3d-models/mp5-02e368d18936406eae0f84b21562d6d2">MP5</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整材质、尺寸与活动部件。第 2 波加入悲尸，第 3 波加入猎犬，第 4 波加入窃皮者。三种敌人依次使用pxltiger 的 <a href="https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf">Zombie</a>、Elisey 的 <a href="https://sketchfab.com/3d-models/crawling-mutated-human-a87532a3e89947159cc1303008c06eaf">Crawling mutated human</a>、DJMaesen 的 <a href="https://sketchfab.com/3d-models/ghoul-f37f43b23fd541df8a2926571acfce70">Ghoul</a>，均按 CC BY 4.0 改编，已调整比例、材质和动作。黄色防护头罩改编自 <a href="https://mint.gg/free-3d-models/hazmat-suit-worker">Mint Hazmat Suit Worker</a>（CC0）。团竞人物改编自 SpatialNeglect 的 <a href="https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab">S.W.A.T. Operator</a>，M4 由 bobeer 制作。按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整模型精度、贴图、阵营配色与动作。
+制式手枪使用 Mateusz Sadek 的 <a href="https://polyhaven.com/a/service_pistol">Service Pistol</a>（Poly Haven，CC0）。枪声来自 Freesound 的 <a href="https://freesound.org/people/DledeSOUND/sounds/731942/">DledeSOUND</a>（CC0）、<a href="https://freesound.org/people/gsparrysound/sounds/591428/">gsparrysound</a> 和 <a href="https://freesound.org/people/Astronaut77890/sounds/714332/">Astronaut77890</a>（CC BY 4.0），以及 SoundBible 的 <a href="https://soundbible.com/2091-MP5-SMG-9mm.html">GunGuru</a>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>），经剪辑、混音和混响处理。换弹音效剪辑自 BigSoundBank 的 <a href="https://bigsoundbank.com/gun-loading-1-s1988.html">Gun, loading #1</a> 与 <a href="https://bigsoundbank.com/gun-loading-4-s1991.html">#4</a>（CC0）。</p></details>
+<details><summary>音乐与许可</summary>
+<p>Level 1 追逐配乐 · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1400041">The Escalation</a> — Kevin MacLeod (incompetech.com)，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，节选、均衡、动态变速。笑魇改编自 <a href="https://commons.wikimedia.org/wiki/File:Evil_laugh.ogg">Evil laugh</a> (CC0)。物品音效含 Staile 的 <a href="https://commons.wikimedia.org/wiki/File:Audio_recording_opening_soda_beverage_can.ogg">开罐声</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，剪辑和混音。瓶盖与饮水录音来自 Stephan、Ezwa（公有领域）。</p><p>Quattro · <a href="https://quattro.bandcamp.com/album/the-backrooms-ost-remastered">The Backrooms OST (Remastered)</a> 中的 Main Theme 与 Wandering, I.。专辑说明为 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>，页面及本作音乐剪辑采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</p>
 <p>Kevin MacLeod · incompetech.com · <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100859">Calmant</a>、<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100328">Anxiety</a>、<a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100787">Gymnopédie No. 1</a>（作曲 Erik Satie），<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</p><p>内置录音经节选、单声道转码、响度调整和淡入淡出处理，播放时循环、滤波并混音。</p></details><details><summary>资料与素材</summary>
 <p>马尼拉房间改编自 Br Miller 与 Neptunium 的 <a href="https://backrooms-wiki.wikidot.com/manila-room">The Manila Room</a>（CC BY-SA 3.0）。仪表功能和 M.E.G. 文档为游戏改编。</p><p>模型及材质来自 Poly Haven（CC0），包括 <a href="https://polyhaven.com/a/dining_chair_02">Dining Chair 02</a>、<a href="https://polyhaven.com/a/binder_notebook">Binder Notebook</a>、<a href="https://polyhaven.com/a/retro_multimeter">Retro Multimeter</a> 和 <a href="https://polyhaven.com/a/american_walnut_veneer">American Walnut Veneer</a>。</p>
 <p>木材使用 Poly Haven 的 <a href="https://polyhaven.com/a/wood_floor">Wood Floor</a> 和 <a href="https://polyhaven.com/a/wood_table_001">Wood Table 001</a>。全指手套的网格、握姿和材质来自 <a href="https://github.com/GodotVR/godot-xr-tools/tree/master/addons/godot-xr-tools/hands">Godot XR Tools Hands</a>（Miodrag Sejic，CC0），皮革使用 Poly Haven 的 <a href="https://polyhaven.com/a/fabric_leather_02">Fabric Leather 02</a>（Rob Tuytel，CC0），另制袖口及握把。Level 0 墙纸参考 Bob Mazza 的 <a href="https://archive.org/details/backrooms-photos/807OREGON/DSC00161.jpg">2002 年 Oshkosh 原始照片</a>，在游戏内重新绘制。</p>
@@ -212,7 +680,48 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
  </div>
  <button id="back">←　返回</button>
 </section>
-<div id="play" hidden><div hidden id="backupMeter" aria-label="积水定位仪备用表盘">
+<dialog id="pack" aria-labelledby="packTitle">
+ <header><div><small>LEVEL 01 &nbsp; / &nbsp; FIELD KIT</small><h2 id="packTitle">随身物资</h2></div>
+ <button id="packClose" autofocus>返回　×</button></header>
+ <div id="packGrid">
+  <div><div class="packLabel">身体状态与设备 <span>／ 100</span></div>
+   <div id="meters1"></div></div>
+  <div><div class="packLabel">物资清单 <span id="packCount"></span></div>
+   <div id="items1"></div></div>
+ </div>
+ <div id="packFeedback" role="status"></div>
+</dialog>
+<section id="death1" hidden aria-labelledby="endTitle" lang="en">
+ <canvas id="tapeDropout" width="640" height="448" aria-hidden="true"></canvas>
+ <div id="endTitle">End of M.E.G. Tape</div>
+ <div id="waveResult" hidden></div>
+ <div id="tapeActions">
+  <button id="benchReturn" hidden>返回战备</button>
+  <button type="button" id="retry1"><span>Press Enter to Continue</span></button>
+  <button id="quitTape" hidden>返回原版</button>
+ </div>
+</section>
+
+<div id="play" hidden>
+<div id="waveHud">
+ <div class="waveTop"><b>WAVE <span id="waveNo">01</span></b><span id="waveCount"></span><span id="waveKills"></span><button id="shopBtn" aria-label="打开武器库"></button></div>
+ <div id="waveHint"></div><div id="wound"></div><div id="hitDir"></div>
+ <div id="sight">
+<span id="hipReticle"><i></i><i></i><i></i><i></i></span>
+ <svg id="hitTick" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-15 -15L-6 -6M6 6L15 15M15 -15L6 -6M-6 6L-15 15"/></svg>
+ <div id="earned"></div></div>
+ <div class="vitals"><b id="hpText">100</b><span><i id="lifeFill"></i></span><button id="aidCount">＋ 2</button><button id="drinkWater" aria-label="饮用杏仁水，生命加15，体力加25"></button><button id="waveBag">背包</button></div>
+ <div class="ammo"><strong id="weaponTag"></strong><button id="sidearm">M / 12</button><button id="rounds">12</button><span id="stock">/ 24</span></div>
+ <div id="upgrades" hidden><button id="boost1">绷带 ×2　杏仁水 ×1</button><button id="boost2">扩容 +3</button><button id="boost3">快速换弹</button></div>
+</div>
+
+<div id="kitBar" hidden>
+ <button id="bagButton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9a6 6 0 016-6h4a6 6 0 016 6v12zM9 3V1h6v2M7 21v-8h10v8M8 8h8"/></svg><span id="bagName">背包</span></button>
+ <button id="fastUse" hidden aria-label="使用当前物资"><span id="quickName"></span></button>
+ <button id="fastNext" hidden aria-label="切换物资"></button>
+ <span id="bagAlert"></span>
+</div>
+<div hidden id="backupMeter" aria-label="积水定位仪备用表盘">
  <div class="rxGlass"><canvas id="rxScale" width="640" height="310"></canvas><i id="rxPointer"></i></div>
  <div class="rxLabel">RX-37　·　备用表盘</div>
 </div>
@@ -236,14 +745,26 @@ body.live:has(#power:not([hidden])) #touchLight{bottom:50%;right:5%}
   <div><div><span id="targetName">最近木门</span>　<b id="range"></b></div><div id="coords"></div></div>
  </div>
  <div id="tip"></div><div id="signal" hidden></div>
- <div id="mobile" hidden><div id="stick"><i></i></div><div id="swim" hidden><button id="rise">上浮</button><button id="dive">下潜</button></div><button id="touchLight">照明</button><button id="touchPause">暂停</button></div>
+ <div id="mobile" hidden>
+<button data-control="KeyQ" id="leanL">左探</button>
+<button data-control="KeyE" id="leanR">右探</button>
+<button data-control="KeyC" id="kneel">蹲</button><button data-control="KeyZ" id="prone">卧</button>
+<div id="armedTouch">
+ <button data-control="shoot" id="fireLeft">射击</button><button data-control="shoot" id="fireRight">射击</button>
+ <button data-control="aim" id="aimTouch">瞄准</button><button data-control="KeyR" id="reloadTouch">换弹</button>
+ <button data-control="Digit4" id="stowTouch">枪套</button><button data-control="KeyI" id="inspectTouch">检视</button>
+</div>
+
+<button id="jumpButton">跳跃</button>
+<button id="rearView" hidden>回头</button><div id="stick"><i></i></div><div id="swim" hidden><button id="rise">上浮</button><button id="dive">下潜</button></div><button id="touchLight">照明</button><button id="touchPause">暂停</button></div>
 </div>
 <div id="fps" style="position:fixed;top:1vh;left:50%;transform:translateX(-50%);font:14px monospace;text-shadow:1px 1px 2px #111" hidden></div>
+<button type="button" id="skipArrival">跳过开场 <kbd>空格</kbd></button>
 <div id="fade"></div><div id="loading" role="status" aria-live="polite">
 <strong>LEVEL 0</strong><div>BETA v0.2</div><div id="bar"><i id="progress"></i></div>
 <div id="status">正在载入场景</div><div id="wait" hidden><div id="slowMsg">加载时间较长，可继续等待或使用轻量模式。</div>
 
-<a id="backupLink" target="_blank" rel="noopener noreferrer" href="https://wuyuhang0824.github.io/backrooms-archive/">打开 GitHub 备用入口 ↗</a>
+
 <small>两个入口的存档各自独立。</small>
 <button onclick="location.reload()">重新加载</button><a href="./?lite=1">轻量模式</a></div></div>
 <script>
@@ -256,12 +777,6 @@ function fail(err){
 }
 window.addEventListener('error',function(e){if(e.message)fail(e.message)});
 
-const mirrorLink=document.getElementById('backupLink');
-if(location.hostname==='wuyuhang0824.github.io'){
- mirrorLink.href='https://backrooms-archive.pages.dev/';
- mirrorLink.textContent='打开 Cloudflare 入口 ↗';
-}
-if(new URLSearchParams(location.search).get('lite')==='1')mirrorLink.href+='?lite=1';
 window.waitHint=setTimeout(function(){
  if(!window.ready)document.getElementById('wait').hidden=false;
 },Math.max(0,5000-performance.now()));
@@ -272,4 +787,5 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-3655fed353ccebc.js" onerror="sceneError()"></script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}))</script></body></html>
+<script async src="./assets/archive-local.js?v=archive-live-1" onerror="sceneError()"></script>
+</body></html>
