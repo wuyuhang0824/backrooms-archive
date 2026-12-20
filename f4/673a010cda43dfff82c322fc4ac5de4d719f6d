@@ -1,0 +1,27 @@
+assets/archive-local.js
+  s_5770c8b9d5f8a2::t_48afbc59690758 1-10799
+assets/court/sources.txt
+  s_5770c8b9d5f8a2::t_3010de53cd1933 1-223
+index.html
+  s_5770c8b9d5f8a2::t_591a73ed3d2868 159-527,536-617,622-625,632-633,648,654,656-662,665,668-674,683-724,748-759,762,767,790-791
+sw.js
+  s_5770c8b9d5f8a2::t_7fe0c057f9c885 3
+team-ready.txt
+  s_5770c8b9d5f8a2::t_47937b9d393516 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "f4673a010cda43dfff82c322fc4ac5de4d719f6d",
+  "prompts": {},
+  "sessions": {
+    "s_5770c8b9d5f8a2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26995-000d-79e1-82a9-0ddd55e02176",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "huali <li.hua@hipac.cn>"
+    }
+  }
+}
