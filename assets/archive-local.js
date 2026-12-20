@@ -4083,7 +4083,7 @@ const hall=(()=>{
    const z=1.705-f*.35,pressed=t&&p.ride.to===f?curve(t/.08)*(1-curve((t-.138)/.12)):0;
    disc(75,0,0,z,.111,.023);
    disc(75,0,-.017,z,.102,.024,1);
-   disc(75,0,-.032,z,.088,.011,(p.ride?p.ride.to===f:armed?deck+1===f:deck===f)?2:0);
+   disc(75,0,-.032,z,.088,.011,(p.ride?p.ride.to===f:f<deck||(armed?deck+1===f:deck===f))?2:0);
    disc(76,0,-.044+pressed*.013,z,.078,.024,f,pressed);
    for(const j of [-1,0,1])disc(75,.137+j*.016,-.002,z+.019,.005,.011,1);
    for(let j=0;j<=f;j++)disc(75,.121+j*.016,-.002,z-.004,.005,.011,1)
@@ -4383,11 +4383,13 @@ const hall=(()=>{
    const dy=l.y+3.046-p.y,dis=dy/b,dx=p.x+a*dis-l.x;
    if(dy>0&&Math.abs(dx)<.305&&dis<2.75){
     const hit=p.z+Math.tan(p.pitch)*dis;
-    if(deck>=2&&hit>.8&&hit<2.21)return {name:'B3　·　已到最底层',l};
-    if(hit>.8&&hit<2.21&&!keyMatches(p,l))return {name:p.liftKey?'插入电梯钥匙':'需要电梯钥匙　·　搜索容器',l,insert:true};
-    if(!keyMatches(p,l)||p.age-p.keySlot.at<.91)return;
+    if(hit<=.8||hit>=2.21)return;
     const idx=Math.round((1.705-hit)/.35);
-    if(idx>=0&&idx<3)return {name:idx===deck+1?'按下 '+decks[idx]+'　·　消耗钥匙':'仅可下行至 '+decks[deck+1],floor:idx,l}
+    if(keyMatches(p,l)&&p.age-p.keySlot.at<.91)return;
+    if(idx>=0&&idx<deck)return {name:'返回 '+decks[idx]+'　·　无需钥匙',floor:idx,l};
+    if(deck===2)return {name:'B3　·　已到最底层，请按 B1 或 B2',l};
+    if(!keyMatches(p,l))return {name:p.liftKey?'插入电梯钥匙':'需要电梯钥匙　·　搜索容器',l,insert:true};
+    if(idx>=0&&idx<3)return {name:idx===deck+1?'按下 '+decks[idx]+'　·　消耗钥匙':'下行请按 '+decks[deck+1],floor:idx,l}
    }
   }
   for(const d of m.doors){
@@ -4405,8 +4407,9 @@ const hall=(()=>{
  }
  function operate(p,a){
   if(a.l){
-   if(deck>=2){survival.warn(p,'B3　·　已到最底层');return true}
-   if(!a.insert&&a.floor!==deck+1){beep(480,.14,.04);survival.warn(p,'仅可下行至 '+decks[deck+1]);return true}
+   const up=Number.isInteger(a.floor)&&a.floor>=0&&a.floor<deck;
+   if(!up&&deck===2){survival.warn(p,'请按 B1 或 B2 返回上层');return true}
+   if(!up&&!a.insert&&a.floor!==deck+1){beep(480,.14,.04);survival.warn(p,'下行请按 '+decks[deck+1]);return true}
    if(p.out||p.preWarn||p.threat){survival.warn(p,'电压不稳　·　等待供电恢复');return true}
    if(a.insert){
     if(!p.liftKey){survival.warn(p,'搜索板条箱和普通后备箱　·　最多三个容器');return true}
@@ -4414,9 +4417,12 @@ const hall=(()=>{
     hallAudio.latch('insert');survival.warn(p,'钥匙已插入　·　请按 '+decks[deck+1]);
     save();updateUse(p);return true
    }
-   if(!p.liftKey||!keyMatches(p,a.l))return true;
-   // Commit the ride and its cost in the same save, including mid-ride reloads.
-   delete p.liftKey;delete p.keySlot;delete p.keyDrops;p.searched=0;
+   // Charge only at departure. Returning upstairs keeps keys and search progress.
+   if(!up){
+    if(!p.liftKey||!keyMatches(p,a.l))return true;
+    delete p.liftKey;delete p.keyDrops;p.searched=0
+   }else if(p.keySlot)hallAudio.latch('take');
+   delete p.keySlot;
    p.ride={to:a.floor,t:0,x:a.l.x,y:a.l.y};
    clearMovement();p.rear=0;
    hallAudio.latch('lift');
@@ -4476,7 +4482,7 @@ const hall=(()=>{
   }
   const cam={...p,z:p.z+.033*Math.sin(r.t*7)*Math.sin(Math.PI*curve((r.t-1.76)/2.32))};
   if(r.t>=6.27){
-   delete p.keySlot;delete p.liftKey;
+   delete p.keySlot;
    delete p.ride;clearMovement();protect(p);survival.warn(p,'已抵达 '+decks[deck]+'　·　请转身出梯');
    updateUse(p);save()
   }
@@ -5998,7 +6004,7 @@ const hall=(()=>{
   if(arena)return;
   const l=p.level===1&&!p.inPath&&local(p.x,p.y).m?.lift;
   const inside=l&&Math.abs(p.x-l.x)<1.07&&p.y>l.y+.33&&p.y<l.y+3.19;
-  const msg=p.ride?'电梯运行中　·　'+decks[p.ride.to]:inside&&!(p.until>p.age)?(deck>=2?'B3　·　已到最底层':p.keySlot?'按下 '+decks[deck+1]+'　·　消耗一把钥匙':p.liftKey?'对准面板插入电梯钥匙':'需要电梯钥匙　·　搜索板条箱或普通后备箱'):p.preWarn?'灯光不稳　·　留意周围':p.threat?.type==='chase'?p.threat.time<1.22?'':(p.threat.time>4.5?'':touch?'快跑　·　推满摇杆，拐弯甩开它们':'快跑　·　Shift 奔跑　·　按住 H 回头'):p.until>p.age?p.message:p.refuge&&p.out?'绿灯区供电正常　·　门外停电中':p.inPath&&p.gridBackAt>p.age?'过道仍在停电　·　小径供电正常':p.out>0?(p.threat?.type==='arm'?'头顶有声音　·　用手电照射':p.threat?'电力中断　·　关灯并保持安静':'电力中断'):p.zoneUntil>p.age?'LEVEL 1　/　宜居地带　·　'+areaName(p):'';
+  const msg=p.ride?'电梯运行中　·　'+decks[p.ride.to]:inside&&!(p.until>p.age)?(deck===2?'上行直接按 B1 或 B2　·　无需钥匙':deck===1?(p.keySlot?'按 B1 返回　·　按 B3 消耗钥匙':'按 B1 免费返回　·　下行至 B3 需插钥匙'):p.keySlot?'按下 '+decks[deck+1]+'　·　消耗一把钥匙':p.liftKey?'对准面板插入电梯钥匙':'需要电梯钥匙　·　搜索板条箱或普通后备箱'):p.preWarn?'灯光不稳　·　留意周围':p.threat?.type==='chase'?p.threat.time<1.22?'':(p.threat.time>4.5?'':touch?'快跑　·　推满摇杆，拐弯甩开它们':'快跑　·　Shift 奔跑　·　按住 H 回头'):p.until>p.age?p.message:p.refuge&&p.out?'绿灯区供电正常　·　门外停电中':p.inPath&&p.gridBackAt>p.age?'过道仍在停电　·　小径供电正常':p.out>0?(p.threat?.type==='arm'?'头顶有声音　·　用手电照射':p.threat?'电力中断　·　关灯并保持安静':'电力中断'):p.zoneUntil>p.age?'LEVEL 1　/　宜居地带　·　'+areaName(p):'';
   $('signal').hidden=!msg;textIfChanged('signal',msg)
  }
  function attempt(p,f,dt){
