@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>后室档案 · Beta v0.3</title>
+<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>后室档案 · Beta v0.4</title>
 <style>
 :root{--ivory:#faf9f5;--slate:#141413;--clay:#d97757;--oat:#e3dacc;--mono:"Liberation Mono",Consolas,monospace;--s:clamp(14px,1.45vw,25px);--mx:4.4vw;--my:6vh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -19,6 +19,10 @@ button:focus-visible{outline:2px dashed;outline-offset:5px}
 #battery{top:0;left:0}
 #rec{top:0;left:50%;transform:translateX(-50%)}
 #clock{top:0;right:0}
+@media(max-height:520px){
+ body:has(#mobile:not([hidden])) #clock{right:auto;left:0;top:19em}
+ body:has(#mobile:not([hidden])) #hud.compact #clock{top:0}
+}
 #tape{top:17em;right:0}
 #levels{bottom:0;left:0}
 #datecode{bottom:0;right:0}
@@ -535,6 +539,17 @@ body.reviewing :is(#hud,#menu,#play,#shade,#mobile,#death1,#fade,#waveHud,#tip,#
 #siteLinks a{padding:7px 10px;font:500 12px/1.1 system-ui;color:#eeeadd;background:#11140ed9;text-decoration:none;border:1px solid #eee5c52b;border-radius:3px}
 #siteLinks a:hover,#siteLinks a:focus-visible{color:#ffdb7f;border-color:currentColor}
 body.live #siteLinks{opacity:.71}
+body.live.ward-view #siteLinks,body.live.ward-view #tip{display:none!important}
+body.live.ward-view #hud{opacity:.52}
+body.live.ward-view #play #signal{top:auto;bottom:18%;background:none;text-shadow:0 1px 4px black,0 1px 10px black;font-size:clamp(12px,1.07vw,16px);font-weight:400}
+@media(max-width:540px) and (orientation:portrait){
+ body.live.ward-view #play:has(#kitBar:not([hidden])) #signal{bottom:calc(12% + 56px)}
+}
+body.live.ward-view #kitBar button{background:#0b111438;border-color:transparent;color:#eee}
+@media(pointer:fine){
+ body.live.ward-view #kitBar{transition:opacity .25s}
+ body.live.ward-view:not(.using-kit) #kitBar:not(:hover):not(:focus-within):has(#bagAlert:empty){opacity:0}
+}
 body.live #siteLinks:hover{opacity:1}
 @media(pointer:coarse),(max-height:560px),(max-width:650px){#siteLinks a{font-size:10px;padding:5px 6px}body.live #siteLinks{right:max(4px,env(safe-area-inset-right))}body.live #mobile :is(#touchLight,#touchPause,#rearView){top:max(30px,env(safe-area-inset-top))!important}body.live #mobile #leanR,body.live #mobile #leanL{top:max(76px,20%)!important}}
 #bindingEditor{box-sizing:border-box;width:min(720px,95vw);max-width:none;max-height:94dvh;background:#161916;color:#f4ede0;border:1px solid #d1c5a241;padding:0;margin:auto;line-height:1.4;font:14px system-ui;overscroll-behavior:contain;touch-action:pan-y}
@@ -566,6 +581,31 @@ body.live #siteLinks:hover{opacity:1}
 </style>
 </head>
 <body>
+<style>
+#nav #dashLink{color:#ff5252!important;text-shadow:0 2px 4px #250000,0 0 16px #900}
+#dash{margin:auto;width:min(460px,92vw);box-sizing:border-box;padding:clamp(16px,4vw,32px);max-height:90dvh;overflow:auto;background:#110e0eea;border:1px solid #663535;border-top:4px solid #ff3737;color:#fff3ed;font:15px/1.6 system-ui;text-align:left;touch-action:pan-y}
+#dash::backdrop{background:#14000065}
+#dash h2{font:bold 32px/1.2 system-ui;margin:10px 0 18px}
+#dash small{color:#e0beb4;letter-spacing:1px}
+#dash button,#dash input{box-sizing:border-box;display:block;width:100%;padding:11px 10px;background:#291d1d;color:white;font:16px system-ui;text-align:center;border:1px solid #704242;margin:7px 0;cursor:pointer}
+#dash input{background:#080808;text-align:left;user-select:text}
+#dash #dashGo,#dash [aria-pressed=true]{background:#bf2020}
+#dash button:hover{border-color:#fff}
+#dash #dashBack{border:0;background:transparent;color:#dbc6c1}
+#dashBoard div{display:flex;gap:4px}
+#dashBoard button{font-size:13px;padding:10px 0}
+#dash table{width:100%;font-variant-numeric:tabular-nums}
+#dash td{overflow-wrap:anywhere}
+#dash tr>*:last-child{text-align:right;white-space:nowrap}
+#dashResult{color:#ffb7a7}
+</style>
+<dialog id="dash"><small>LEVEL !　 /　 TIME TRIAL</small><h2>极速逃生</h2>
+<form id="dashForm"><label>挑战昵称<input id="dashNick" maxlength="16" autocomplete="off" placeholder="请输入昵称" autofocus></label><div id="dashResult" role="status"></div>
+<button id="dashGo">开始挑战</button></form>
+<button id="dashRank">最快通关排行榜</button>
+<section id="dashBoard" hidden><small>本机纪录 · 每人每条路线取最快用时</small><div><button id="dashDirect">不经过 Level -!</button><button id="dashVia">途经 Level -!</button></div>
+<table><thead><tr><th>名次</th><th>昵称</th><th>通关用时</th></tr></thead><tbody id="dashRows"></tbody></table></section>
+<small>开始后持续计时，含暂停和重试 · 独立于探索进度</small><button id="dashBack">返回首页</button></dialog>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
 <div id="hud" aria-hidden="true">
  <canvas id="battery"></canvas><canvas id="rec"></canvas><canvas id="clock"></canvas>
@@ -675,7 +715,7 @@ body.live #siteLinks:hover{opacity:1}
  <div class="kicker flex" id="kicker">后室　/　THE BACKROOMS</div>
  <h1 id="layer">LEVEL 0</h1>
  <div id="summary" hidden></div>
- <nav id="nav"><button id="start" class="sel">开始探索</button><button hidden id="roomNav">自定义房间</button><button hidden id="rankNav">全网纪录<small id="rankBest"></small></button>
+ <nav id="nav"><button id="start" class="sel">开始探索</button><button hidden id="dashLink">Level ! · 极速逃生</button><button hidden id="roomNav">自定义房间</button><button hidden id="rankNav">全网纪录<small id="rankBest"></small></button>
 <button id="lanNav" hidden>局域网团竞</button>
 <button hidden id="shopNav">武器库</button><button id="swapMode">其他模式</button>
 <button id="bagPause" hidden>随身物资</button>
@@ -686,19 +726,22 @@ body.live #siteLinks:hover{opacity:1}
  <section id="tape37" hidden></section><div id="config">
  <h2>相机与声音</h2><div class="row">找门导航<button id="doorNav" aria-label="找门导航" aria-pressed="false">已关闭</button></div>
  <div class="row">操作方式<button id="inputMode">自动识别　›</button></div>
- <label>渲染质量<button id="quality">高画质</button></label>
+ <label>渲染质量<button id="quality">自适应</button></label>
  <div class="row">最高光影<button id="ultra" aria-pressed="false">已关闭</button></div>
- <small id="ultraNote" style="display:block;margin:.24em 0 .85em;line-height:1.55">开启 Level 0 间接光照、湿地毯反射。建议独立显卡开启。</small>
+ <small id="ultraNote" style="display:block;margin:.24em 0 .85em;line-height:1.55">自适应会按帧率调整场景分辨率。最高光影使用高清间接光、接触阴影与湿地毯反射，建议独显开启。</small>
  <div class="row">取景器显示<button id="osd">完整　›</button></div>
  <label>鱼眼强度<input id="lens" type="range" min="0" max="1" step=".05"></label>
  <label>录像噪点<input id="noise" type="range" min="0" max="1.7" step=".05"></label>
- <label>镜头起伏<input id="bob" type="range" min="0" max="1.4" step=".05"></label>
+ <label>镜头摇晃<input id="bob" type="range" min="0" max="1.4" step=".05"></label>
  <label>转向灵敏度<input id="sense" type="range" min=".3" max="2.2" step=".05"></label>
  <label>总音量<input id="volume" type="range" min="0" max="1" step=".05"></label>
 <div class="row">背景音乐 · M<button id="bgm"></button></div>
 <label>音乐音量<input id="musicVolume" type="range" min="0" max="1" step=".05"></label>
+<label>红廊警报音量<input id="wardVolume" type="range" min="0" max="1" step=".05"></label>
 <small id="track" style="display:block;overflow-wrap:anywhere;margin:.35em 0 .7em"></small>
-<details><summary style="cursor:pointer">分场景选曲</summary><p>从本机选取音频，每首不超过 16 MB。仅本次打开有效，文件不会上传。</p><div class="row"><div style="min-width:0;flex:1">Level 0<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileQ0"></small></div><input type="file" hidden id="songQ0" accept="audio/*"><button id="pickQ0">选曲</button><button id="clearQ0">还原</button></div><div class="row"><div style="min-width:0;flex:1">马尼拉房间<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileCalmant"></small></div><input type="file" hidden id="songCalmant" accept="audio/*"><button id="pickCalmant">选曲</button><button id="clearCalmant">还原</button></div><div class="row"><div style="min-width:0;flex:1">异常积水<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileAnxiety"></small></div><input type="file" hidden id="songAnxiety" accept="audio/*"><button id="pickAnxiety">选曲</button><button id="clearAnxiety">还原</button></div><div class="row"><div style="min-width:0;flex:1">崇高<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileGymnopedie"></small></div><input type="file" hidden id="songGymnopedie" accept="audio/*"><button id="pickGymnopedie">选曲</button><button id="clearGymnopedie">还原</button></div><div class="row"><div style="min-width:0;flex:1">暗区<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileQ2"></small></div><input type="file" hidden id="songQ2" accept="audio/*"><button id="pickQ2">选曲</button><button id="clearQ2">还原</button></div></details>
+<details><summary style="cursor:pointer">分场景选曲</summary><p>从本机选取音频，每首不超过 16 MB。文件不会上传。红廊选曲可保存在此浏览器，其他选曲仅本次打开有效。</p><div class="row"><div style="min-width:0;flex:1">Level ! · 红廊追逐<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileWard"></small></div><input type="file" hidden id="songWard" accept="audio/*,.m4a,.mp4"><button id="pickWard">选曲</button><button id="clearWard">还原</button></div>
+<div class="row"><button id="saveWard" disabled>记住红廊选曲</button><small id="wardStatus" role="status">未保存</small></div>
+<div class="row"><div style="min-width:0;flex:1">Level 0<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileQ0"></small></div><input type="file" hidden id="songQ0" accept="audio/*"><button id="pickQ0">选曲</button><button id="clearQ0">还原</button></div><div class="row"><div style="min-width:0;flex:1">马尼拉房间<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileCalmant"></small></div><input type="file" hidden id="songCalmant" accept="audio/*"><button id="pickCalmant">选曲</button><button id="clearCalmant">还原</button></div><div class="row"><div style="min-width:0;flex:1">异常积水<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileAnxiety"></small></div><input type="file" hidden id="songAnxiety" accept="audio/*"><button id="pickAnxiety">选曲</button><button id="clearAnxiety">还原</button></div><div class="row"><div style="min-width:0;flex:1">崇高<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileGymnopedie"></small></div><input type="file" hidden id="songGymnopedie" accept="audio/*"><button id="pickGymnopedie">选曲</button><button id="clearGymnopedie">还原</button></div><div class="row"><div style="min-width:0;flex:1">暗区<small style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="fileQ2"></small></div><input type="file" hidden id="songQ2" accept="audio/*"><button id="pickQ2">选曲</button><button id="clearQ2">还原</button></div></details>
  <div class="row"><button id="full">切换全屏</button><button id="showfps"></button></div>
  </div>
  <div id="help" hidden>
@@ -724,9 +767,10 @@ body.live #siteLinks:hover{opacity:1}
  <p>崇高里没有实体，也没有溺水倒计时。暂停后可查看「探索记录」。留意静止时的水面、拱廊里的声音和深水下的光线。异常事件为游戏改编。Level 0 到崇高的单向切入是本游戏的改编。</p>
  <p>按 M 可单独开关音乐。手机可在暂停后打开「相机与声音」。</p>
 <details><summary>Level 0 建筑与环境</summary><p>结构参考后室中文维基的 <a href="https://backrooms-wiki-cn.wikidot.com/latest%3Alevel-0">Level 0《阈界》</a>。深坑回落、红室循环和离开后的空间变化为游戏改编。普通水渍不会触发切入。</p></details>
-<details><summary>Level 1 · 宜居地带</summary><p>在黄墙上找一道边缘闪动的深色裂缝。正对裂缝持续往前走，切入天鹰段。靠近板条箱按 F 开盖，低头查看后再按 F 拾取。手机点屏幕提示。按 Tab 或点背包查看属性和使用物资，背包打开时探索暂停，使用后继续。按 5 快速使用当前物资，T 切换，背包内数字键 1 至 5 分别使用杏仁水、罐头、电池、绷带和矿泉水。手机点屏幕下方的物资名使用。满体力通常可冲刺约 18 秒，群追中约 33 秒。遭遇追逐时会获得短暂的冲刺余量。缺水或饥饿时恢复变慢，耗尽后健康持续下降。健康过低时无法奔跑，昏厥在同层重生，保留物资。手电需更换电池，电量与录像机分开计算。停电时若遇单只笑魇，关灯并避免跑动或开箱。若多只同时逼近，按住 Shift 或推满摇杆奔跑，利用转角甩开它们。按住 H 或手机的「回头」键观察身后，松开回正。桌面、柜顶和搁板上的物资可直接拾取。绿色出口灯下的推门可进入小径。小径中的服务台可交易或补给，回到过道前先补充体力。花园段不宜久留，衔尾段避开漏电设施。被抓后可从天鹰段重试，会失去一件物资。若有手臂从通风口伸出，用手电照射它。</p><p>搜索板条箱和普通后备箱，最多第三个新容器会出现电梯钥匙。取出物资后再次交互拿走钥匙。对准面板按 F 插钥匙，再按亮起的下一层按钮。每次下行消耗一把钥匙。从 B1 下到 B2 后，再找一把才能到 B3。上行无需钥匙，对准上层按钮直接按 F 或点交互提示。B3 可直达 B1 或 B2，B2 可返回 B1。停电时电梯会停运。推开 SERVICE 门，直接走进安全补给区，沿原路返回。手机点屏幕交互提示。</p><p>在车尾按 F 开后备箱，打开后再按 F 拿走物资。若尾灯异常闪动或车内有异响，请远离。</p><p>改编自 <a href="https://backrooms-wiki-cn.wikidot.com/level-1">Level 1「宜居地带」</a>，Praetor3005、DivineAtlas，译者 ShorterIsBetter9、Linw5、whitelu、MC13min、wild ghost377。遵循 CC BY-SA 3.0。异常墙的外观与百窗庭入口位置为游戏改编。</p></details>
+<details><summary>Level 1 · 宜居地带</summary><p>在黄墙上找一道边缘闪动的深色裂缝。正对裂缝持续往前走，切入天鹰段。靠近板条箱按 F 开盖，低头查看后再按 F 拾取。手机点屏幕提示。按 Tab 或点背包查看属性和使用物资，背包打开时探索暂停，使用后继续。按 5 快速使用当前物资，T 切换，背包内数字键 1 至 5 分别使用杏仁水、罐头、电池、绷带和矿泉水。手机点屏幕下方的物资名使用。满体力通常可冲刺约 18 秒，群追中约 33 秒。遭遇追逐时会获得短暂的冲刺余量。缺水或饥饿时恢复变慢，耗尽后健康持续下降。健康过低时无法奔跑，昏厥在同层重生，保留物资。手电需更换电池，电量与录像机分开计算。停电时若遇单只笑魇，关灯并避免跑动或开箱。若多只同时逼近，按住 Shift 或推满摇杆奔跑，利用转角甩开它们。按住 H 或手机的「回头」键观察身后，松开回正。桌面、柜顶和搁板上的物资可直接拾取。绿色出口灯下的推门可进入小径。小径中的服务台可交易或补给，回到过道前先补充体力。花园段不宜久留，衔尾段避开漏电设施。被抓后可从天鹰段重试，会失去一件物资。若有肢团从通风口垂下，用手电照射它。</p><p>搜索板条箱和普通后备箱，最多第三个新容器会出现电梯钥匙。取出物资后再次交互拿走钥匙。对准面板按 F 插钥匙，再按亮起的下一层按钮。每次下行消耗一把钥匙。从 B1 下到 B2 后，再找一把才能到 B3。上行无需钥匙，对准上层按钮直接按 F 或点交互提示。B3 可直达 B1 或 B2，B2 可返回 B1。停电时电梯会停运。推开 SERVICE 门，直接走进安全补给区，沿原路返回。手机点屏幕交互提示。</p><p>在车尾按 F 开后备箱，打开后再按 F 拿走物资。若尾灯异常闪动或车内有异响，请远离。</p><p>改编自 <a href="https://backrooms-wiki-cn.wikidot.com/level-1">Level 1「宜居地带」</a>，Praetor3005、DivineAtlas，译者 ShorterIsBetter9、Linw5、whitelu、MC13min、wild ghost377。遵循 CC BY-SA 3.0。异常墙的外观与百窗庭入口位置为游戏改编。</p></details>
 <details><summary>办公走廊与宜居地带 · 素材出处</summary><p>小径防火门改自 <a href="https://3dassets.dev/assets/hotel-and-resort-operations-corridor-fire-door-module-95fdcb74">3DAssets.dev</a> 的 CC0 模型。车辆、轿厢门框、木门、黄铜门把、铁钥匙、车兽颌骨、仓储货架、脚手架、格栅、断路器箱、变压器、机床、工具柜、万用表、老电脑、电话、文件柜、灭火器和台钳改自 <a href="https://mint.gg/free-3d-models">Mint</a> 的 CC0 模型。发电机、钢架、手工具、记录板和纸箱来自 Poly Haven。拉丝金属来自 ambientCG。电梯、开锁、木门、后备箱和放电使用 Freesound 的 CC0 录音。开场办公室采用 Poly Haven 的金属办公桌、椅子、木柜、折臂灯、便笺、文具和挂钟模型。使用 <a href="https://polyhaven.com/">Poly Haven</a> 的模块化线缆、接线盒、墙壁开关、金属办公桌、木柜、钢架货架、旧椅、工具箱、医疗箱、路障、板条箱、油桶、工业管线、推车、配电箱、窗轨、木桌和灯具，MakeHuman 的前臂网格与皮肤贴图，以及 <a href="https://cc0materials.com/materials/old-dirty-rusty-glass">CC0 Materials</a> 的玻璃粗糙度贴图。混凝土脚步使用 movingplaid 的 concrete_step_1–4（CC BY 4.0），呼吸、衣物摩擦和电气声使用 josephjcox、xkeril 和 mmaruska 的现场录音（CC0）。游戏中做了变速和混响处理。详见 <a href="./assets/court/sources.txt">素材与许可清单</a>。</p></details>
-<details><summary>无尽生存 · B3</summary><p>原版进度单独保存。按住右键瞄准时可用左键射击。冲刺时先抬枪再开火。腰射会散布，完全开镜时无随机散布。按 K 或点积分打开武器库，枪械仅本局有效，死亡后需重新购买。配件永久解锁，按枪保存方案，只能在无尽生存主菜单改装。空仓换弹需要额外的复进动作，保留余弹换弹更快。清场后按 1、2、3 或点击补给选项，超时默认领取急救包。发光补给箱可补充弹药。按 6 或点杏仁水恢复 15 生命、25 体力。每通过两波获得一瓶。随波次增加，实体会加速、变得更耐打，增援间隔缩短。第 5 波起每 5 波停电。健康归零结束本局，保留最高纪录和积分余额。MP5 可装 4 倍光学镜，镜内独立放大，镜外保留原视野。瞄具和消音器模型改编自 GC_3D_ART 的 <a href="https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7">ACOG Scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/sig-sauer-romeo3-reflex-sight-a099c1db8ceb457aa5d1a44e967cb941">Sig Sauer Romeo3 Reflex Sight</a>、3DGunsmith 的 <a href="https://sketchfab.com/3d-models/eotech-xps2-1-holographic-scope-85bafd78f4ca4b8c85d8cc63637cd37d">EOTech XPS2-1 holographic scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/rugged-obsidian-9mm-suppressor-3668af4111b7418dbf16dcc0285b69a7">Rugged Obsidian 9mm Suppressor</a>，按 CC BY 4.0 使用，已调整网格、贴图和镜片。G17 改编自 3dvachevsky 的 <a href="https://sketchfab.com/3d-models/g17-9mm-pistol-b4136758508c486cadcd96c74d7882b8">G17 9mm Pistol</a>，MP5 改编自 Siedh 的 <a href="https://sketchfab.com/3d-models/mp5-02e368d18936406eae0f84b21562d6d2">MP5</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整材质、尺寸与活动部件。第 2 波加入悲尸，第 3 波加入猎犬，第 4 波加入窃皮者。三种敌人依次使用pxltiger 的 <a href="https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf">Zombie</a>、Elisey 的 <a href="https://sketchfab.com/3d-models/crawling-mutated-human-a87532a3e89947159cc1303008c06eaf">Crawling mutated human</a>、DJMaesen 的 <a href="https://sketchfab.com/3d-models/ghoul-f37f43b23fd541df8a2926571acfce70">Ghoul</a>，均按 CC BY 4.0 改编，已调整比例、材质和动作。黄色防护头罩改编自 <a href="https://mint.gg/free-3d-models/hazmat-suit-worker">Mint Hazmat Suit Worker</a>（CC0）。团竞人物改编自 SpatialNeglect 的 <a href="https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab">S.W.A.T. Operator</a>，M4 由 bobeer 制作。按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整模型精度、贴图、阵营配色与动作。
+<details><summary>Level ! · 急诊走廊</summary><p>在 B3 的部分电梯里，指向故障的 B3 按钮并交互。进入病房后，警报会在 12 秒后或离开病房时响起。冲刺时按蹲下滑过卷帘门，靠近病床按跳跃翻越，按住回头观察身后的追兵。穿过蓝色区域入口可保存检查点。手机将摇杆推到边缘即可冲刺。</p></details>
+<details><summary>无尽生存 · B3</summary><p>原版进度单独保存。按住右键瞄准时可用左键射击。冲刺时先抬枪再开火。腰射会散布，完全开镜时无随机散布。按 K 或点积分打开武器库，枪械仅本局有效，死亡后需重新购买。配件永久解锁，按枪保存方案，只能在无尽生存主菜单改装。空仓换弹需要额外的复进动作，保留余弹换弹更快。清场后按 1、2、3 或点击补给选项，超时默认领取急救包。发光补给箱可补充弹药。按 6 或点杏仁水恢复 15 生命、25 体力。每通过两波获得一瓶。随波次增加，实体会加速、变得更耐打，增援间隔缩短。第 5 波起每 5 波停电。健康归零结束本局，保留最高纪录和积分余额。MP5 可装 4 倍光学镜，镜内独立放大，镜外保留原视野。瞄具和消音器模型改编自 GC_3D_ART 的 <a href="https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7">ACOG Scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/sig-sauer-romeo3-reflex-sight-a099c1db8ceb457aa5d1a44e967cb941">Sig Sauer Romeo3 Reflex Sight</a>、3DGunsmith 的 <a href="https://sketchfab.com/3d-models/eotech-xps2-1-holographic-scope-85bafd78f4ca4b8c85d8cc63637cd37d">EOTech XPS2-1 holographic scope</a>、eNse7en 的 <a href="https://sketchfab.com/3d-models/rugged-obsidian-9mm-suppressor-3668af4111b7418dbf16dcc0285b69a7">Rugged Obsidian 9mm Suppressor</a>，按 CC BY 4.0 使用，已调整网格、贴图和镜片。G17 改编自 3dvachevsky 的 <a href="https://sketchfab.com/3d-models/g17-9mm-pistol-b4136758508c486cadcd96c74d7882b8">G17 9mm Pistol</a>，MP5 改编自 Siedh 的 <a href="https://sketchfab.com/3d-models/mp5-02e368d18936406eae0f84b21562d6d2">MP5</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整材质、尺寸与活动部件。第 2 波加入派对客，第 3 波加入肢团，第 4 波加入细菌怪。旧版三种敌人依次使用pxltiger 的 <a href="https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf">Zombie</a>、Elisey 的 <a href="https://sketchfab.com/3d-models/crawling-mutated-human-a87532a3e89947159cc1303008c06eaf">Crawling mutated human</a>、DJMaesen 的 <a href="https://sketchfab.com/3d-models/ghoul-f37f43b23fd541df8a2926571acfce70">Ghoul</a>，均按 CC BY 4.0 改编，已调整比例、材质和动作。黄色防护头罩改编自 <a href="https://mint.gg/free-3d-models/hazmat-suit-worker">Mint Hazmat Suit Worker</a>（CC0）。团竞人物改编自 SpatialNeglect 的 <a href="https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab">S.W.A.T. Operator</a>，M4 由 bobeer 制作。按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用，已调整模型精度、贴图、阵营配色与动作。
 制式手枪使用 Mateusz Sadek 的 <a href="https://polyhaven.com/a/service_pistol">Service Pistol</a>（Poly Haven，CC0）。枪声来自 Freesound 的 <a href="https://freesound.org/people/DledeSOUND/sounds/731942/">DledeSOUND</a>（CC0）、<a href="https://freesound.org/people/gsparrysound/sounds/591428/">gsparrysound</a> 和 <a href="https://freesound.org/people/Astronaut77890/sounds/714332/">Astronaut77890</a>（CC BY 4.0），以及 SoundBible 的 <a href="https://soundbible.com/2091-MP5-SMG-9mm.html">GunGuru</a>（<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>），经剪辑、混音和混响处理。换弹音效剪辑自 BigSoundBank 的 <a href="https://bigsoundbank.com/gun-loading-1-s1988.html">Gun, loading #1</a> 与 <a href="https://bigsoundbank.com/gun-loading-4-s1991.html">#4</a>（CC0）。</p></details>
 <details><summary>音乐与许可</summary>
 <p>Level 1 追逐配乐 · <a href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1400041">The Escalation</a> — Kevin MacLeod (incompetech.com)，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，节选、均衡、动态变速。笑魇改编自 <a href="https://commons.wikimedia.org/wiki/File:Evil_laugh.ogg">Evil laugh</a> (CC0)。物品音效含 Staile 的 <a href="https://commons.wikimedia.org/wiki/File:Audio_recording_opening_soda_beverage_can.ogg">开罐声</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>，剪辑和混音。瓶盖与饮水录音来自 Stephan、Ezwa（公有领域）。</p><p>Quattro · <a href="https://quattro.bandcamp.com/album/the-backrooms-ost-remastered">The Backrooms OST (Remastered)</a> 中的 Main Theme 与 Wandering, I.。专辑说明为 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>，页面及本作音乐剪辑采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</p>
@@ -819,7 +863,7 @@ body.live #siteLinks:hover{opacity:1}
 <div id="fps" style="position:fixed;top:1vh;left:50%;transform:translateX(-50%);font:14px monospace;text-shadow:1px 1px 2px #111" hidden></div>
 <button type="button" id="skipArrival">跳过开场 <kbd>空格</kbd></button>
 <div id="fade"></div><div id="loading" role="status" aria-live="polite">
-<strong>LEVEL 0</strong><div>BETA v0.3</div><div id="bar"><i id="progress"></i></div>
+<strong>LEVEL 0</strong><div>BETA v0.4</div><div id="bar"><i id="progress"></i></div>
 <div id="status">正在载入场景</div><div id="wait" hidden><div id="slowMsg">加载时间较长，可继续等待或使用轻量模式。</div>
 
 
@@ -845,5 +889,5 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-local.js?v=archive-live-4" onerror="sceneError()"></script>
+<script async src="./assets/archive-local.js?v=archive-hotel-46b-cast" onerror="sceneError()"></script>
 </body></html>
