@@ -579,7 +579,12 @@ body.live #siteLinks:hover{opacity:1}
 #bindingEditor #layoutPad button{display:grid;place-items:center;text-align:center;text-indent:0}
 @media(max-width:600px){body.live #teams{margin-top:32px}body.live #feed{top:30%}#bindBar{gap:3px;padding:5px}#bindBar button{padding:7px 4px}}
 </style>
-</head>
+<style>
+#quality{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:.4em}
+#quality button{min-width:0;padding:.6em .2em;text-align:center;border:1px solid #ad9d7666}
+#quality button[aria-pressed=true]{background:#e4d8b1;color:#211f17;border-color:#e4d8b1}
+#qualityAuto{font-size:.9em}
+</style></head>
 <body>
 <style>
 #nav #dashLink{color:#ff5252!important;text-shadow:0 2px 4px #250000,0 0 16px #900}
@@ -594,16 +599,25 @@ body.live #siteLinks:hover{opacity:1}
 #dash #dashBack{border:0;background:transparent;color:#dbc6c1}
 #dashBoard div{display:flex;gap:4px}
 #dashBoard button{font-size:13px;padding:10px 0}
-#dash table{width:100%;font-variant-numeric:tabular-nums}
+#dash table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;table-layout:fixed;font-size:14px}
+#dash :is(td,th){padding:9px 0;text-align:left;border-bottom:1px solid #ffffff20}
+#dash th{font-size:13px;color:#e0beb4;font-weight:500}
+#dash th:first-child{width:3em}
+#dash th:last-child{width:6.6em}
+#dash td:nth-child(2){padding-right:7px;unicode-bidi:isolate}
+#dash td[colspan]{text-align:center;white-space:normal}
+#dash tr:first-child td:first-child:not([colspan]){color:#ffbe83;font-weight:700}
+#dash #dashPrivacy{display:block;font-size:13px;letter-spacing:0}
+@media(max-height:480px){#dash{padding:12px 18px}#dash h2{font-size:22px;margin:3px 0}#dash button,#dash input{padding:7px;margin:4px 0}}
 #dash td{overflow-wrap:anywhere}
 #dash tr>*:last-child{text-align:right;white-space:nowrap}
 #dashResult{color:#ffb7a7}
 </style>
 <dialog id="dash"><small>LEVEL !　 /　 TIME TRIAL</small><h2>极速逃生</h2>
-<form id="dashForm"><label>挑战昵称<input id="dashNick" maxlength="16" autocomplete="off" placeholder="请输入昵称" autofocus></label><div id="dashResult" role="status"></div>
+<form id="dashForm"><label>挑战昵称<input id="dashNick" aria-describedby="dashPrivacy" maxlength="16" autocomplete="off" placeholder="请输入昵称" autofocus></label><small id="dashPrivacy">全网榜会公开昵称和用时，请用网名。</small><div id="dashResult" role="status"></div>
 <button id="dashGo">开始挑战</button></form>
-<button id="dashRank">最快通关排行榜</button>
-<section id="dashBoard" hidden><small>本机纪录 · 每人每条路线取最快用时</small><div><button id="dashDirect">不经过 Level -!</button><button id="dashVia">途经 Level -!</button></div>
+<button id="dashRank">全网最快通关排行榜</button>
+<section id="dashBoard" hidden><small>全网前 20 名 · 每个昵称每条路线取最快用时</small><div><button id="dashDirect">不经过 Level -!</button><button id="dashVia">途经 Level -!</button></div>
 <table><thead><tr><th>名次</th><th>昵称</th><th>通关用时</th></tr></thead><tbody id="dashRows"></tbody></table></section>
 <small>开始后持续计时，含暂停和重试 · 独立于探索进度</small><button id="dashBack">返回首页</button></dialog>
 <canvas id="view" aria-label="后室三维游戏场景"></canvas><div id="shade"></div>
@@ -719,16 +733,20 @@ body.live #siteLinks:hover{opacity:1}
 <button id="lanNav" hidden>局域网团竞</button>
 <button hidden id="shopNav">武器库</button><button id="swapMode">其他模式</button>
 <button id="bagPause" hidden>随身物资</button>
-<button id="review" hidden>探索记录</button><button id="settings">相机与声音</button><button id="bindNav">键位设置</button>
+<button id="review" hidden>探索记录</button><button id="settings">画质与声音</button><button id="bindNav">键位设置</button>
 <button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
 </section>
 <section id="panel" hidden>
  <section id="tape37" hidden></section><div id="config">
- <h2>相机与声音</h2><div class="row">找门导航<button id="doorNav" aria-label="找门导航" aria-pressed="false">已关闭</button></div>
+ <h2>画质与声音</h2><div class="row">找门导航<button id="doorNav" aria-label="找门导航" aria-pressed="false">已关闭</button></div>
  <div class="row">操作方式<button id="inputMode">自动识别　›</button></div>
- <label>渲染质量<button id="quality">自适应</button></label>
- <div class="row">最高光影<button id="ultra" aria-pressed="false">已关闭</button></div>
- <small id="ultraNote" style="display:block;margin:.24em 0 .85em;line-height:1.55">自适应会按帧率调整场景分辨率。最高光影使用高清间接光、接触阴影与湿地毯反射，建议独显开启。</small>
+ <div class="row">画质预设<button id="qualityAuto">采用推荐</button></div>
+ <div id="quality" role="group" aria-label="画质预设">
+  <button id="ultra" data-preset="realistic">写实</button>
+  <button data-preset="balanced">均衡</button>
+  <button data-preset="smooth">极致流畅</button>
+ </div>
+ <small id="ultraNote" aria-live="polite" style="display:block;margin:.45em 0 .85em;line-height:1.55"></small>
  <div class="row">取景器显示<button id="osd">完整　›</button></div>
  <label>鱼眼强度<input id="lens" type="range" min="0" max="1" step=".05"></label>
  <label>录像噪点<input id="noise" type="range" min="0" max="1.7" step=".05"></label>
@@ -746,7 +764,7 @@ body.live #siteLinks:hover{opacity:1}
  </div>
  <div id="help" hidden>
  <h2>操作说明</h2>
- <p>可在「相机与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 F 拿取、开门或阅读，X 举到眼前或放低，G 收起或开启。手机点击互动按钮。模型加载期间可直接使用备用表盘。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
+ <p>可在「画质与声音」开启找门导航。箭头指向最近的木门，距离为直线距离，遇墙请绕行。异常积水非常罕见。寻找黄墙上的深色木门，进入马尼拉房间，在八角桌旁阅读文档并拾取定位仪。键盘按 F 拿取、开门或阅读，X 举到眼前或放低，G 收起或开启。手机点击互动按钮。模型加载期间可直接使用备用表盘。走入积水中心会沉入 Level 37「崇高」，并自动保存。切入后无法返回 Level 0，重新开始会清除进度。</p>
  <div id="keys">
  <div class="row">移动 / 快跑<kbd>W A S D　/　Shift</kbd></div>
  <div class="row">环顾四周<kbd>鼠标 / 方向键</kbd></div>
@@ -765,7 +783,7 @@ body.live #siteLinks:hover{opacity:1}
  </div>
  <p id="touchHelp" hidden>左手拖动摇杆移动，推到底快跑，保持摇杆并用右手点「跳跃」可助跑跳。右手滑动屏幕转向。深水中按住下潜或上浮。点击照明按钮开关手电筒。陆地上点蹲或卧，按住左探或右探。无尽生存可用左右射击键，点瞄准切换，点单发或连发切换模式，点弹量换弹，点枪套收放手枪，点加号包扎，点杏仁水饮用。</p>
  <p>崇高里没有实体，也没有溺水倒计时。暂停后可查看「探索记录」。留意静止时的水面、拱廊里的声音和深水下的光线。异常事件为游戏改编。Level 0 到崇高的单向切入是本游戏的改编。</p>
- <p>按 M 可单独开关音乐。手机可在暂停后打开「相机与声音」。</p>
+ <p>按 M 可单独开关音乐。手机可在暂停后打开「画质与声音」。</p>
 <details><summary>Level 0 建筑与环境</summary><p>结构参考后室中文维基的 <a href="https://backrooms-wiki-cn.wikidot.com/latest%3Alevel-0">Level 0《阈界》</a>。深坑回落、红室循环和离开后的空间变化为游戏改编。普通水渍不会触发切入。</p></details>
 <details><summary>Level 1 · 宜居地带</summary><p>在黄墙上找一道边缘闪动的深色裂缝。正对裂缝持续往前走，切入天鹰段。靠近板条箱按 F 开盖，低头查看后再按 F 拾取。手机点屏幕提示。按 Tab 或点背包查看属性和使用物资，背包打开时探索暂停，使用后继续。按 5 快速使用当前物资，T 切换，背包内数字键 1 至 5 分别使用杏仁水、罐头、电池、绷带和矿泉水。手机点屏幕下方的物资名使用。满体力通常可冲刺约 18 秒，群追中约 33 秒。遭遇追逐时会获得短暂的冲刺余量。缺水或饥饿时恢复变慢，耗尽后健康持续下降。健康过低时无法奔跑，昏厥在同层重生，保留物资。手电需更换电池，电量与录像机分开计算。停电时若遇单只笑魇，关灯并避免跑动或开箱。若多只同时逼近，按住 Shift 或推满摇杆奔跑，利用转角甩开它们。按住 H 或手机的「回头」键观察身后，松开回正。桌面、柜顶和搁板上的物资可直接拾取。绿色出口灯下的推门可进入小径。小径中的服务台可交易或补给，回到过道前先补充体力。花园段不宜久留，衔尾段避开漏电设施。被抓后可从天鹰段重试，会失去一件物资。若有肢团从通风口垂下，用手电照射它。</p><p>搜索板条箱和普通后备箱，最多第三个新容器会出现电梯钥匙。取出物资后再次交互拿走钥匙。对准面板按 F 插钥匙，再按亮起的下一层按钮。每次下行消耗一把钥匙。从 B1 下到 B2 后，再找一把才能到 B3。上行无需钥匙，对准上层按钮直接按 F 或点交互提示。B3 可直达 B1 或 B2，B2 可返回 B1。停电时电梯会停运。推开 SERVICE 门，直接走进安全补给区，沿原路返回。手机点屏幕交互提示。</p><p>在车尾按 F 开后备箱，打开后再按 F 拿走物资。若尾灯异常闪动或车内有异响，请远离。</p><p>改编自 <a href="https://backrooms-wiki-cn.wikidot.com/level-1">Level 1「宜居地带」</a>，Praetor3005、DivineAtlas，译者 ShorterIsBetter9、Linw5、whitelu、MC13min、wild ghost377。遵循 CC BY-SA 3.0。异常墙的外观与百窗庭入口位置为游戏改编。</p></details>
 <details><summary>办公走廊与宜居地带 · 素材出处</summary><p>小径防火门改自 <a href="https://3dassets.dev/assets/hotel-and-resort-operations-corridor-fire-door-module-95fdcb74">3DAssets.dev</a> 的 CC0 模型。车辆、轿厢门框、木门、黄铜门把、铁钥匙、车兽颌骨、仓储货架、脚手架、格栅、断路器箱、变压器、机床、工具柜、万用表、老电脑、电话、文件柜、灭火器和台钳改自 <a href="https://mint.gg/free-3d-models">Mint</a> 的 CC0 模型。发电机、钢架、手工具、记录板和纸箱来自 Poly Haven。拉丝金属来自 ambientCG。电梯、开锁、木门、后备箱和放电使用 Freesound 的 CC0 录音。开场办公室采用 Poly Haven 的金属办公桌、椅子、木柜、折臂灯、便笺、文具和挂钟模型。使用 <a href="https://polyhaven.com/">Poly Haven</a> 的模块化线缆、接线盒、墙壁开关、金属办公桌、木柜、钢架货架、旧椅、工具箱、医疗箱、路障、板条箱、油桶、工业管线、推车、配电箱、窗轨、木桌和灯具，MakeHuman 的前臂网格与皮肤贴图，以及 <a href="https://cc0materials.com/materials/old-dirty-rusty-glass">CC0 Materials</a> 的玻璃粗糙度贴图。混凝土脚步使用 movingplaid 的 concrete_step_1–4（CC BY 4.0），呼吸、衣物摩擦和电气声使用 josephjcox、xkeril 和 mmaruska 的现场录音（CC0）。游戏中做了变速和混响处理。详见 <a href="./assets/court/sources.txt">素材与许可清单</a>。</p></details>
@@ -864,16 +882,16 @@ body.live #siteLinks:hover{opacity:1}
 <button type="button" id="skipArrival">跳过开场 <kbd>空格</kbd></button>
 <div id="fade"></div><div id="loading" role="status" aria-live="polite">
 <strong>LEVEL 0</strong><div>BETA v0.4</div><div id="bar"><i id="progress"></i></div>
-<div id="status">正在载入场景</div><div id="wait" hidden><div id="slowMsg">加载时间较长，可继续等待或使用轻量模式。</div>
+<div id="status">正在载入场景</div><div id="wait" hidden><div id="slowMsg">加载时间较长，可继续等待或使用极致流畅。</div>
 
 
 <small>两个入口的存档各自独立。</small>
-<button onclick="location.reload()">重新加载</button><a href="./?lite=1">轻量模式</a></div></div>
+<button onclick="location.reload()">重新加载</button><a href="./?lite=1">极致流畅</a></div></div>
 <script>
 'use strict';
 function loadingStep(text,p){document.getElementById('status').textContent=text;document.getElementById('progress').style.width=p+'%'}
 function fail(err){
- document.getElementById('loading').hidden=false;document.getElementById('slowMsg').textContent='可以重新加载或尝试轻量模式。';
+ document.getElementById('loading').hidden=false;document.getElementById('slowMsg').textContent='可以重新加载或尝试极致流畅。';
  document.getElementById('status').textContent=String(err.message||err).slice(0,220);
  document.getElementById('wait').hidden=false;
 }
@@ -883,11 +901,11 @@ window.waitHint=setTimeout(function(){
  if(!window.ready)document.getElementById('wait').hidden=false;
 },Math.max(0,5000-performance.now()));
 function sceneError(){
- document.getElementById('slowMsg').textContent='可重新加载，也可使用轻量模式。';
+ document.getElementById('slowMsg').textContent='可重新加载，也可使用极致流畅。';
  fail('基础场景下载失败');
 }
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-local.js?v=archive-hotel-46b-cast" onerror="sceneError()"></script>
+<script async src="./assets/archive-local.js?v=archive-speed-54" onerror="sceneError()"></script>
 </body></html>

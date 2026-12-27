@@ -1,6 +1,6 @@
 const ROOT=self.registration.scope;
 const prefix='backrooms-archive-'+new URL(ROOT).pathname+'-';
-const version=prefix+'b4-hotel-46b-cast';
+const version=prefix+'b4-speed-54';
 self.addEventListener('install', event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
  const page=await fetch(ROOT,{cache:'reload'});
