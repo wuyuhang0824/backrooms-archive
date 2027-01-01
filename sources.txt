@@ -1,0 +1,270 @@
+百窗庭 · 设定改编
+原作 1000dumplings，重写 Kai4C，译者 Deip*isoster
+https://backrooms-wiki.wikidot.com/level-188
+https://backrooms-wiki-cn.wikidot.com/level-188
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Poly Haven · CC0
+模型经裁切、缩放、量化后在本地加载，材质缩至 512 像素。
+https://polyhaven.com/a/rollershutter_window_01  金属窗轨和底色
+https://polyhaven.com/a/chinese_console_table  木桌
+https://polyhaven.com/a/mounted_fluorescent_lights  灯管和自发光贴图
+https://polyhaven.com/a/decorative_book_set_01  精装书页与封面
+https://polyhaven.com/a/rough_linen
+https://polyhaven.com/a/white_plaster_02
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/marble_01
+https://polyhaven.com/a/old_wood_floor
+https://polyhaven.com/a/american_walnut_veneer
+
+CC0 Materials · CC0
+https://cc0materials.com/materials/old-dirty-rusty-glass  玻璃粗糙度
+
+Level 1 · 宜居地带
+https://backrooms-wiki-cn.wikidot.com/level-1
+https://backrooms-wiki.wikidot.com/level-1
+作者 Praetor3005、DivineAtlas，译者 ShorterIsBetter9、Linw5、whitelu、MC13min、wild ghost377。场景、实体机制和路线改编采用 CC BY-SA 3.0。
+https://backrooms-wiki-cn.wikidot.com/level-0
+Level 0 切出规则参考 etoisle 的条目，译者 Dr Vodka Skyy。
+https://backrooms-wiki.wikidot.com/entity-3
+笑魇设定参考 Palico22 / Stretchsterz。面部由玩家提供的 1 号图像适配，沿用项目宣传片素材。
+https://creativecommons.org/licenses/by-sa/3.0/
+
+MakeHuman Community · CC0
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+base.obj 和皮肤纹理来自项目留存的 MakeHuman 资源包，仅提取手与前臂，另加动态伸缩动作。
+
+Poly Haven · CC0
+https://polyhaven.com/a/wooden_crate_01
+https://polyhaven.com/a/barrel_03
+https://polyhaven.com/a/modular_industrial_pipes_01
+https://polyhaven.com/a/industrial_storage_cart
+https://polyhaven.com/a/power_box_01
+https://polyhaven.com/a/concrete_floor_02
+https://polyhaven.com/a/concrete_layers
+https://polyhaven.com/a/concrete_wall_004
+https://polyhaven.com/a/concrete_floor_worn_001
+
+Level 1 · 实录音效
+movingplaid · concrete_step_1.wav、concrete_step_2.wav、concrete_step_3.wav、concrete_step_4.wav
+https://freesound.org/people/movingplaid/sounds/76187/
+https://freesound.org/people/movingplaid/sounds/76188/
+https://freesound.org/people/movingplaid/sounds/76189/
+https://freesound.org/people/movingplaid/sounds/76190/
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+使用 MP3 版本。游戏中变速、调整音量和声像，叠加室内混响与项目原有水声音效。
+呼吸、衣物与电气声 · CC0
+josephjcox · hard breathing https://freesound.org/people/josephjcox/sounds/772119/
+xkeril · Clothes movements https://freesound.org/people/xkeril/sounds/788342/
+mmaruska · Lights Flicker on and some electrical Noises https://freesound.org/people/mmaruska/sounds/232446/
+https://creativecommons.org/publicdomain/zero/1.0/
+从项目已有实录素材中截取、滤波并混音。
+
+Level 1 · 家具模型与配套漫反射贴图，Poly Haven CC0，已量化并缩放
+https://polyhaven.com/a/metal_office_desk
+https://polyhaven.com/a/painted_wooden_cabinet
+https://polyhaven.com/a/steel_frame_shelves_01
+https://polyhaven.com/a/american_walnut_veneer
+https://polyhaven.com/a/SchoolChair_01
+https://polyhaven.com/a/medical_box
+https://polyhaven.com/a/metal_toolbox
+https://polyhaven.com/a/concrete_road_barrier
+https://polyhaven.com/a/concrete_moss
+https://polyhaven.com/a/modular_electric_cables  传说段接线盒、线槽、开关和线芯，沿两柱之间的下垂曲线铺设
+
+Level 1 小径 · Poly Haven CC0 · https://polyhaven.com/en/license
+https://polyhaven.com/a/blue_plaster_weathered
+https://polyhaven.com/a/brick_wall_001
+https://polyhaven.com/a/concrete_block_wall_02
+https://polyhaven.com/a/desk_lamp_arm_01
+https://polyhaven.com/a/grey_plaster_02
+https://polyhaven.com/a/hanging_picture_frame_01
+https://polyhaven.com/a/industrial_wall_lamp
+https://polyhaven.com/a/korean_fire_extinguisher_01
+https://polyhaven.com/a/metal_trash_can
+https://polyhaven.com/a/office_notepads
+https://polyhaven.com/a/old_linoleum_flooring_01
+https://polyhaven.com/a/vintage_day_bed
+https://polyhaven.com/a/wheelchair_01
+
+Level 1 追逐与物资音频
+The Escalation · Kevin MacLeod (incompetech.com), excerpt 04:37–05:04, EQ, compression, variable speed
+https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400041
+https://creativecommons.org/licenses/by/4.0/
+Evil laugh · Freesound, CC0, edited, filtered, pitch-shifted and layered
+https://commons.wikimedia.org/wiki/File:Evil_laugh.ogg
+Audio recording opening soda beverage can · Staile, edited and remixed for the tin
+https://commons.wikimedia.org/wiki/File:Audio_recording_opening_soda_beverage_can.ogg
+https://creativecommons.org/licenses/by/3.0/
+Drinking a glass of water · Ezwa (Public domain)
+https://commons.wikimedia.org/wiki/File:Drinking_a_glass_of_wat.ogg
+Ketchup bottle opening and closing screw top · Stephan (Public domain)
+https://commons.wikimedia.org/wiki/File:Ketchup_bottle_opening_and_closing_screw_top.ogg
+
+开场办公室 · Poly Haven (CC0)，模型减面与纹理缩放
+https://polyhaven.com/license
+https://polyhaven.com/a/metal_office_desk
+https://polyhaven.com/a/painted_wooden_cabinet
+https://polyhaven.com/a/SchoolChair_01
+https://polyhaven.com/a/desk_lamp_arm_01
+https://polyhaven.com/a/office_notepads
+https://polyhaven.com/a/wall_clock
+https://polyhaven.com/a/stationery_supplies
+
+Level 1 · 车辆、货架和运输区
+路线为本游戏改编。车兽的后备箱伏击参考 BWIKI 用户 507906072 的《地下停车场》版本。
+https://wiki.biligame.com/backrooms/%E7%94%A8%E6%88%B7%3A507906072/%E8%BF%98%E6%88%91L1%E5%91%BD%E6%9D%A5
+中文维基另有多为中立的车兽设定。
+https://backrooms-wiki-cn.wikidot.com/entity-c-3
+
+Mint · CC0
+https://mint.gg/free-3d-models/1980s-boxy-station-wagon
+https://mint.gg/free-3d-models/1990s-family-sedan
+https://mint.gg/free-3d-models/passenger-elevator-cabin
+https://mint.gg/free-3d-models/wooden-interior-door
+车兽共用两种车辆模型，另做灯光、箱盖、内衬和机械咬合动画。保留电梯原模型的门框外壳，内壁、按钮、滑门和碰撞按游戏尺度重新制作。
+
+Poly Haven · CC0
+https://polyhaven.com/a/worn_metal_rack
+https://polyhaven.com/a/steel_frame_shelves_03
+https://polyhaven.com/a/cardboard_box_01
+
+Level 1 · 客梯、绿灯区、转运仓、漏电平台与车兽
+Mint · CC0 · 网格减面、重定材质与比例，鲨鱼颌骨用于车兽咬合。
+https://mint.gg/free-3d-models/medieval-iron-key
+https://mint.gg/free-3d-models/brass-doorknob
+https://mint.gg/free-3d-models/shark-jaw
+https://mint.gg/free-3d-models/warehouse-pallet-rack
+https://mint.gg/free-3d-models/industrial-metal-shelving-unit
+https://mint.gg/free-3d-models/cast-iron-storm-drain-grate
+https://mint.gg/free-3d-models/street-electrical-box
+https://mint.gg/free-3d-models/steel-scaffolding-section
+
+Poly Haven · CC0
+https://polyhaven.com/a/portable_generator
+https://polyhaven.com/a/steel_frame_shelves_02
+
+ambientCG · CC0
+https://ambientcg.com/view?id=Metal032
+
+Freesound · CC0 · 放电、锁舌、插钥匙、滑门、电梯升降与到站、木门和后备箱。截取、滤波、变速和混音。
+kev_durr · Electric Sparks.wav  https://freesound.org/people/kev_durr/sounds/396470/
+harrisonlace · ELECArc_Sparking Electricity Bed  https://freesound.org/people/harrisonlace/sounds/871766/
+Ixwolf · Key lock  https://freesound.org/people/Ixwolf/sounds/830456/
+baidonovan · Key Removed from Lock.wav  https://freesound.org/people/baidonovan/sounds/187346/
+conath · Elevator going down.WAV  https://freesound.org/people/conath/sounds/531791/
+GilPS · Elevator_opening  https://freesound.org/people/GilPS/sounds/241763/
+XfiXy8 · Elevator Ding.wav  https://freesound.org/people/XfiXy8/sounds/467299/
+Ryding · Wooden door open-close  https://freesound.org/people/Ryding/sounds/125958/
+BlondPanda · Wooden_Door_Squeak_04  https://freesound.org/people/BlondPanda/sounds/778462/
+vcspran · Opening_Car_Trunk.wav  https://freesound.org/people/vcspran/sounds/344602/
+kyles · auto trunk insert key lock unlock open close recorded from inside.wav  https://freesound.org/people/kyles/sounds/452551/
+AdrianoAnjos · old trunk outside.wav  https://freesound.org/people/AdrianoAnjos/sounds/404297/
+
+Level 1 · 配电间、检修间和值班室
+Mint · CC0 · 重新定标、简化网格、合并法线和粗糙度贴图
+https://mint.gg/free-3d-models/electrical-power-box
+https://mint.gg/free-3d-models/electrical-transformer-model
+https://mint.gg/free-3d-models/metal-lathe-machine
+https://mint.gg/free-3d-models/metal-tool-chest
+https://mint.gg/free-3d-models/analog-multimeter
+https://mint.gg/free-3d-models/retro-beige-desktop-computer
+https://mint.gg/free-3d-models/office-desk-phone
+https://mint.gg/free-3d-models/metal-filing-cabinet
+https://mint.gg/free-3d-models/fire-extinguisher
+https://mint.gg/free-3d-models/bench-vise
+
+Poly Haven · CC0 · 挂钟复用办公室素材，手工具和记录板共用一张图集
+https://polyhaven.com/a/adjustable_wrench
+https://polyhaven.com/a/combination_wrench
+https://polyhaven.com/a/pliers
+https://polyhaven.com/a/flathead_screwdriver
+https://polyhaven.com/a/clipboard
+
+Level 1 · 小径双扇防火门
+3DAssets.dev · Fire door module (Hotel and Resort Operations) · CC0
+https://3dassets.dev/assets/hotel-and-resort-operations-corridor-fire-door-module-95fdcb74
+https://cdn.3dassets.dev/assets/25820/v1/model.glb
+移除模板墙体与标牌，调整尺寸，使用本地金属贴图，增加夹丝玻璃、门轴与发光方向标识。
+
+无尽生存 · 枪械与动作
+Mateusz Sadek · Service Pistol · Poly Haven · CC0
+https://polyhaven.com/a/service_pistol
+使用原模型的枪身、套筒、空弹匣、满弹匣、击锤及扳机，配合项目已有手套与程序动画。
+BigSoundBank · CC0 · 按动作剪辑、混音
+https://bigsoundbank.com/gun-loading-1-s1988.html
+https://bigsoundbank.com/gun-loading-4-s1991.html
+
+B3 武器库 · CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+G17 9mm Pistol · 3dvachevsky · https://sketchfab.com/3d-models/g17-9mm-pistol-b4136758508c486cadcd96c74d7882b8
+Zombie · pxltiger · https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf
+Crawling mutated human · Elisey · https://sketchfab.com/3d-models/crawling-mutated-human-a87532a3e89947159cc1303008c06eaf
+Ghoul · DJMaesen · https://sketchfab.com/3d-models/ghoul-f37f43b23fd541df8a2926571acfce70
+以上四项均按 CC BY 4.0 改编，调整比例、材质和活动部件，骨骼动作烘焙为顶点动画。 https://creativecommons.org/licenses/by/4.0/
+MP5 · Siedh · https://sketchfab.com/3d-models/mp5-02e368d18936406eae0f84b21562d6d2
+通过 Objaverse 下载原作者模型。调整朝向、材质和尺寸，拆分活动部件，重制持握、换弹动作和武器库缩略图。
+
+B3 改枪工坊 · CC BY 4.0 · 已调整网格、贴图及镜片 https://creativecommons.org/licenses/by/4.0/
+ACOG Scope · GC_3D_ART · https://sketchfab.com/3d-models/acog-scope-286f48a9123c4f05be81147c85f8d0d7
+Sig Sauer Romeo3 Reflex Sight · eNse7en (https://sketchfab.com/ense7en.design) · https://sketchfab.com/3d-models/sig-sauer-romeo3-reflex-sight-a099c1db8ceb457aa5d1a44e967cb941
+EOTech XPS2-1 holographic scope · 3DGunsmith (https://sketchfab.com/3DGunsmith) · https://sketchfab.com/3d-models/eotech-xps2-1-holographic-scope-85bafd78f4ca4b8c85d8cc63637cd37d
+Rugged Obsidian 9mm Suppressor · eNse7en (https://sketchfab.com/ense7en.design) · https://sketchfab.com/3d-models/rugged-obsidian-9mm-suppressor-3668af4111b7418dbf16dcc0285b69a7
+
+B3 枪声 · 经取样、均衡、混音及车库混响处理，见 tools/shot_bank.py
+9mm Pistol Gunshots · DledeSOUND · CC0 · https://freesound.org/people/DledeSOUND/sounds/731942/
+Glock 17 Semi-Automatic Hand Gun Pistol · gsparrysound · CC BY 4.0 · https://freesound.org/people/gsparrysound/sounds/591428/
+P226- Suppressed Gunshot · Astronaut77890 · CC BY 4.0 · https://freesound.org/people/Astronaut77890/sounds/714332/
+MP5 SMG 9mm · GunGuru · CC BY 3.0 · https://soundbible.com/2091-MP5-SMG-9mm.html
+
+B3 阵营团竞角色 / S.W.A.T. Operator by SpatialNeglect (@jeandiz)
+https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+M4 by bobeer. Clothing and tactical components credited by the artist to ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin and Mayess. Geometry reduced, textures atlased, team colors and movement animations adapted for web playback.
+
+Level ! · 急诊病房与逃生走廊
+Vinish · CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://vinish.dev/free-3d-models/hospital-room
+Hospital Bed, Stretcher, Wheelchair, Exam Light, IV Drip Stand, Bedside Cabinet,
+Crash Cart, Patient Monitor, Overbed Table, Privacy Curtain, Ventilator. Adapted with quantization, baked
+vertex colors, local materials and simplified distance meshes.
+Poly Haven · CC0 · diffuse, normal and roughness maps resized to 512px
+https://polyhaven.com/a/old_linoleum_flooring_01
+https://polyhaven.com/a/painted_plaster_wall
+https://polyhaven.com/a/ceiling_interior
+追逐使用上列无尽模式 Zombie、Ghoul、Crawling mutated human 及项目笑魇素材。
+红廊配乐取自项目提供的《level！原版.mp4》音轨，仅用于本地试玩。
+
+Level !-! · 旅馆追逐
+Vinish · Hotel Room · https://vinish.dev/free-3d-models/hotel-room
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Hotel Room Door, Housekeeping Cart, Room Service Cart, Luggage Rack, Hotel Wardrobe,
+Reading Armchair, Minibar Cabinet and TV Console. Reoriented and quantized for WebGL,
+with vertex materials, simplified distance variants and collision proxies.
+The blue refuge doors reuse the Vinish Hotel Room Door with a blue finish.
+Poly Haven · CC0 · resized to 512px
+https://polyhaven.com/a/dirty_carpet
+https://polyhaven.com/a/marble_01
+https://polyhaven.com/a/american_walnut_veneer
+
+Ward and hotel materials — Poly Haven CC0, 1k maps resized to 512px (diffuse, GL normal, roughness)
+https://polyhaven.com/a/terrazzo_tiles
+https://polyhaven.com/a/worn_plaster_wall
+https://polyhaven.com/a/decrepit_wallpaper
+https://polyhaven.com/a/black_walnut_veneer_02
+https://polyhaven.com/a/quatrefoil_jacquard_fabric
+
+call0–3.wav — original Sound creature vocals, trimmed and mixed with procedural breath.
+
+toy-party.mp3 — original instrumental generated with Sound for the Partygoer. Filtered and mixed to mono for spatial playback.
+
+Level 94 daylight textures (CC0)
+Sky panorama, resized for WebGL — Kloofendal 48d Partly Cloudy (Pure Sky), Greg Zaal / Jarod Guest, https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Ground diffuse — Grass 003, ambientCG (CC0) https://ambientcg.com/view?id=Grass003
+
+Level 94 road, Asphalt 02, Poly Haven (CC0) — https://polyhaven.com/a/asphalt_02
+
+Level 94 · 小屋与水塔使用 Sculta 自制。脚步实录来自 Freesound，CC0，已剪辑、均衡并混音。
+Fission9 — Hiking Boot Footsteps on Grass https://freesound.org/people/Fission9/sounds/521587/
+Fission9 — Hiking Boot Footsteps on Stone https://freesound.org/people/Fission9/sounds/521590/
+Vladislav_Sazonov — Asphalt sneakers steps https://freesound.org/people/Vladislav_Sazonov/sounds/851919/

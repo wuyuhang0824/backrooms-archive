@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>后室档案 · Beta v0.4</title>
+<head><meta name="theme-color" content="#393524"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23252116' width='32' height='32' rx='6'/%3E%3Ccircle fill='%23ff3434' cx='16' cy='16' r='8'/%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>后室档案 · Beta v0.5</title>
 <style>
 :root{--ivory:#faf9f5;--slate:#141413;--clay:#d97757;--oat:#e3dacc;--mono:"Liberation Mono",Consolas,monospace;--s:clamp(14px,1.45vw,25px);--mx:4.4vw;--my:6vh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -247,20 +247,65 @@ body.live:not(.arriving) #hud{animation:viewfinderIn .42s ease-out}
 @media(max-width:350px){#death1{font-size:5.25vw}}
 @media(prefers-contrast:more){#death1 #endTitle,#retry1 span{filter:none;color:white;opacity:1;text-shadow:none;z-index:2}}
 </style>
-<style>#others{color:var(--ivory);background:#101416f7;border:1px solid #dbdbca44;width:min(470px,88vw);padding:clamp(18px,4vmin,36px);text-align:left}
+<style>
+#others{color:var(--ivory);background:#101416fa;border:1px solid #dbdbca44;width:min(920px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(14px,3vmin,32px);text-align:left}
 #others::backdrop{background:#050704a8;backdrop-filter:blur(6px)}
 #others small,.waveTop,#upgrades,#waveHud{font-family:var(--mono)}
 #others small,#others #bestRun,.waveTop b,#upgrades button:before,#rounds{color:#ffe395}
-#others h2{font-size:2.1em;letter-spacing:.14em;margin:.32em 0}
-#others p{font-size:15px;line-height:1.8;opacity:.86}
-#others button{margin-top:1.5em;padding:11px 16px;border:1px solid #fff5}
-#others #endlessBtn{background:#ffe395;color:#161812;margin-right:10px}
-body:not(.endless) :is(#waveHud,#armedTouch),body.endless :is(#tip,#kitBar,#signal,#levels,#datecode,#focusBox,#rec),body:has(#swim:not([hidden])) :is(#leanL,#leanR,#kneel,#prone){display:none!important}
+#others header{display:flex;align-items:center;justify-content:space-between;padding-bottom:1.5vmin;border-bottom:1px solid #fff3}
+.modeList{display:grid;grid-template-columns:repeat(3,1fr);margin-top:3vmin;gap:2.5vw}
+.modeList section{display:flex;flex-direction:column;align-items:stretch}
+#others h3{margin:.45em 0 .25em;letter-spacing:.1em;font-size:clamp(18px,3vmin,29px)}
+#others p{margin:.3em 0 1em;font-size:clamp(13px,1.9vmin,16px);line-height:1.65;color:#ddded9;flex:1}
+#others button{font-size:clamp(13px,1.9vmin,16px);margin-top:.55em;min-height:38px;padding:9px 14px;border:1px solid #fff5;touch-action:manipulation}
+#others #closeOther{margin:0;padding:6px 15px}
+#others #hackerBtn{background:#a6f0cd;color:#10221c;border:0}
+#others #sandboxEntry :is(h3,small){color:#a6f0cd}
+#others section:nth-child(2) :is(small,h3,button){color:#a8dbfb}
+#others #endlessBtn{background:#ffe395;color:#161812}
+#others button:is(:hover,:focus-visible){outline:2px solid white;outline-offset:2px}
+@media(max-width:620px){.modeList{grid-template-columns:1fr;gap:20px}#others header{position:sticky;top:-15px;background:#101416;z-index:1}#others p{margin-bottom:.45em}}
+.sandbox .waveTop>b{display:none}
+.sandbox #waveHud #labOpen{padding:.5em .72em;background:#a6f0cd;color:#0c201c;text-shadow:none;font-weight:bold}
+.sandbox #waveHint{font-size:clamp(12px,1.8vmin,17px);max-width:95vw;white-space:normal;text-align:center}
+#labTools:not([hidden]){position:absolute;left:4%;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:7px;background:#091410dc;border-top:2px solid #a6f0cd;z-index:8;pointer-events:auto;max-height:59dvh;overflow:auto}
+#waveHud #labTools button{color:#f4f4e7;font:600 clamp(12px,1.6vmin,16px) var(--mono);display:flex;gap:8px;align-items:center;padding:7px 10px;min-height:35px;background:#ffffff0b;text-align:left;touch-action:manipulation}
+#waveHud #labTools button[aria-pressed=true]{color:#a6f0cd;background:#295747}
+#labTools kbd{min-width:1.4em;padding:.19em;border:1px solid #ffffff50;text-align:center;color:#ffe395}
+#labTools kbd:empty{display:none}
+#travel{width:min(760px,94vw);max-height:90dvh;overflow:auto;border:1px solid #93c6ac66;color:#eeeeda;background:#0b1513f7;padding:clamp(12px,3vw,26px);font:15px var(--mono)}
+#travel::backdrop{background:#030608a8;backdrop-filter:blur(6px)}
+#travel header{display:flex;align-items:center;justify-content:space-between;letter-spacing:.09em;color:#a6f0cd}
+#travel button{font:inherit;padding:9px 14px;background:#a6f0cd14;color:#ccded5;text-align:left}
+#destinations{margin:16px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#destinations button{font-size:13px;line-height:1.65}
+#destinations strong{display:block;font-size:17px;letter-spacing:.05em}
+#destinations button:first-child{border-left:3px solid #a6f0cd}
+#travel button:is(:hover,:focus-visible){background:#a6f0cd;color:#13211d}
+#travelNote{font-size:13px;color:#dac796;margin:0}
+@media(max-width:560px){#destinations{grid-template-columns:repeat(2,1fr)}#destinations strong{font-size:14px}}
+body.sandbox #menu #layer{font-size:min(10vw,13vh)}
+body.sandbox #menu #nav button{min-height:0}
+body.sandbox #waveHud #travelOpen{color:#a6f0cd;border:1px solid #a6f0cd66;padding:.42em .65em}
+body.sandbox:has(#mobile:not([hidden])) #waveCount{display:none}
+body:has(#mobile:not([hidden])) #labTools:not([hidden]){left:50%;transform:translate(-50%,-44%);grid-template-columns:repeat(3,1fr)}
+body:has(#mobile:not([hidden])) #labTools button{justify-content:center;min-height:39px;padding:6px 10px;white-space:nowrap}
+body:not(.endless) :is(#waveHud,#armedTouch),body.lab-story :is(#waveHud .vitals,#tip,#datecode,#levels),body.endless:not(.lab-story) :is(#tip,#kitBar,#signal,#levels,#datecode,#focusBox,#rec),body:has(#swim:not([hidden])) :is(#leanL,#leanR,#kneel,#prone){display:none!important}
 #mobile button{touch-action:none;user-select:none;-webkit-user-select:none}
 #mobile #leanL,#mobile #leanR{top:32%;right:18%}
 #mobile #leanR{right:calc(18% - 54px)}
 #mobile #kneel{right:calc(7% + 58px);bottom:7%}
 #mobile #prone{right:7%;bottom:7%}
+body.lab-story.arriving #waveHud,body.lab-story.arriving #armedTouch{display:none}
+body.lab-story #waveHint{top:17%}
+body.live.lab-story #rec{top:-4.95vh}
+body.live.lab-story .waveTop{top:max(5.5%,24px)}
+body.live.lab-story #waveHint{top:max(17%,79px)}
+body.lab-story #kitBar{max-width:55vw}
+body.lab-story #signal{top:76%;bottom:auto}
+body.sandbox #waveCount.locked{color:#a6f0cd}
+body.sandbox #labTools button:last-child{grid-column:1/-1}
+body.sandbox:has(#mobile:not([hidden])) #labTools{max-height:67vh;overflow-y:auto;overscroll-behavior:contain}
 body.endless #layer{font-size:min(12.3vw,17vh)}
 #waveHud,#wound{position:absolute;inset:0;pointer-events:none}
 #waveHud{--ui:clamp(13px,2.4vmin,21px);font-size:var(--ui);color:#fffdf1;letter-spacing:.04em;text-shadow:0 1px 4px #000}
@@ -457,11 +502,7 @@ body.endless #mobile #stowTouch{left:calc(4% + 78px);top:22%}
 #hitTick.critical{stroke:#ffce54;stroke-width:3.6}
 #hitZone{position:absolute;left:32px;top:-31px;white-space:nowrap;color:#ffdc72;opacity:0;transition:opacity .13s;font:700 15px var(--mono);text-shadow:0 1px 3px black}
 </style>
-<style>#teamBtn{color:#9cddff!important;margin-right:12px}
-#others{max-height:90dvh;overflow-y:auto;touch-action:pan-y}
-#others h3{margin:1em 0 0;color:#b4dcf4;border-top:1px solid #fff3;padding-top:1em}
-#others p{margin:.5em 0}
-#teamHUD{position:fixed;inset:0;z-index:6;pointer-events:none;color:#fff;font:clamp(12px,2vmin,20px) var(--mono);text-shadow:0 1px 4px #000}
+<style>#teamHUD{position:fixed;inset:0;z-index:6;pointer-events:none;color:#fff;font:clamp(12px,2vmin,20px) var(--mono);text-shadow:0 1px 4px #000}
 #teams{display:flex;justify-content:center;align-items:stretch;margin:3vh auto 0;width:fit-content;letter-spacing:.07em}
 #teams span,#teams div{background:#0b151cee;display:flex;align-items:center;font-weight:bold;gap:.8em;padding:.35em 1em}
 #teams div{flex-direction:column;gap:0;font-size:.85em}
@@ -587,6 +628,11 @@ body.live #siteLinks:hover{opacity:1}
 </style></head>
 <body>
 <style>
+/* Keep viewfinder readouts out of the navigation column. */
+@media(max-height:720px){
+ body:has(#menu:not([hidden])) #hud :is(#battery,#lamp,#levels){visibility:hidden}
+}
+body:has(#menu:not([hidden]) #bagPause:not([hidden])) #hud :is(#battery,#lamp,#levels){visibility:hidden}
 #nav #dashLink{color:#ff5252!important;text-shadow:0 2px 4px #250000,0 0 16px #900}
 #dash{margin:auto;width:min(460px,92vw);box-sizing:border-box;padding:clamp(16px,4vw,32px);max-height:90dvh;overflow:auto;background:#110e0eea;border:1px solid #663535;border-top:4px solid #ff3737;color:#fff3ed;font:15px/1.6 system-ui;text-align:left;touch-action:pan-y}
 #dash::backdrop{background:#14000065}
@@ -707,9 +753,23 @@ body.live #siteLinks:hover{opacity:1}
  <p id="roomMsg" role="status"></p>
 </dialog>
 
-<dialog id="others"><small>OTHER MODES　 /　 01</small><h2>无尽生存</h2><p>B3 地下车库。抵挡一波又一波的实体，清场后选择补给。局外改装配件，局内击杀赚取积分。</p><small id="bestRun"></small><br><button id="endlessBtn">进入无尽生存</button><h3>阵营团竞　 /　 4 × 4</h3><p>M.E.G. 对抗 B.N.T.G.，真人在线，AI 补位，保留枪械重生。</p><button id="teamBtn">进入阵营团竞</button>
-<button id="lanOther">局域网团竞</button>
-<button id="closeOther">返回</button></dialog>
+<dialog id="others" aria-label="其他模式">
+<header><small>其他模式　 /　 OTHER MODES</small><button id="closeOther">返回</button></header>
+<div class="modeList">
+ <section><small>01　 /　 SURVIVAL</small><h3>无尽生存</h3>
+  <p>抵挡一波波实体，清场后选择补给。用击杀积分购买枪械与配件。</p>
+  <small id="bestRun"></small><button id="endlessBtn">进入无尽生存</button></section>
+ <section><small>02　 /　 4 × 4</small><h3>阵营团竞</h3>
+  <p>M.E.G. 对抗 B.N.T.G.，真人在线、AI 补位，重生保留枪械。</p>
+  <button id="teamBtn">进入阵营团竞</button><button id="lanOther">局域网团竞</button></section>
+ <section id="sandboxEntry"><small>03　 /　 SANDBOX</small><h3>黑客模式</h3>
+  <p>开启自瞄、穿墙、飞行和时停。原版探索独立存档，单机不计分。</p>
+  <button id="storyLabBtn">原版探索</button><button id="hackerBtn">B3 自由沙盒</button></section>
+</div></dialog>
+<dialog id="travel" aria-labelledby="travelTitle">
+<header><strong id="travelTitle">自由切层　 /　 LEVEL SELECT</strong><button id="travelClose">返回</button></header>
+<div id="destinations"></div><p id="travelNote" role="status"></p>
+</dialog>
 <div id="siteLinks" aria-label="切换站点">
 <a id="primarySite" href="https://backrooms-archive.pages.dev/" target="_blank" rel="noopener noreferrer">Cloudflare 主站</a>
 <a id="mirrorSite" href="https://wuyuhang0824.github.io/backrooms-archive/" target="_blank" rel="noopener noreferrer">GitHub 备用站</a>
@@ -731,7 +791,7 @@ body.live #siteLinks:hover{opacity:1}
  <div id="summary" hidden></div>
  <nav id="nav"><button id="start" class="sel">开始探索</button><button hidden id="dashLink">Level ! · 极速逃生</button><button hidden id="roomNav">自定义房间</button><button hidden id="rankNav">全网纪录<small id="rankBest"></small></button>
 <button id="lanNav" hidden>局域网团竞</button>
-<button hidden id="shopNav">武器库</button><button id="swapMode">其他模式</button>
+<button hidden id="travelNav">自由切层</button><button hidden id="switchLab"></button><button hidden id="shopNav">武器库</button><button id="swapMode">其他模式</button>
 <button id="bagPause" hidden>随身物资</button>
 <button id="review" hidden>探索记录</button><button id="settings">画质与声音</button><button id="bindNav">键位设置</button>
 <button id="controls">操作说明</button><button id="reset" hidden>重新开始</button></nav>
@@ -747,6 +807,7 @@ body.live #siteLinks:hover{opacity:1}
   <button data-preset="smooth">极致流畅</button>
  </div>
  <small id="ultraNote" aria-live="polite" style="display:block;margin:.45em 0 .85em;line-height:1.55"></small>
+ <div class="row" id="funTraceRow">局部光追反射<button id="funTrace" aria-pressed="false">关</button></div>
  <div class="row">取景器显示<button id="osd">完整　›</button></div>
  <label>鱼眼强度<input id="lens" type="range" min="0" max="1" step=".05"></label>
  <label>录像噪点<input id="noise" type="range" min="0" max="1.7" step=".05"></label>
@@ -824,7 +885,8 @@ body.live #siteLinks:hover{opacity:1}
 
 <div id="play" hidden>
 <div id="waveHud">
- <div class="waveTop"><b>WAVE <span id="waveNo">01</span></b><span id="waveCount"></span><span id="waveKills"></span><button id="shopBtn" aria-label="打开武器库"></button></div>
+ <div id="labTools" hidden aria-label="沙盒能力"></div>
+ <div class="waveTop"><b>WAVE <span id="waveNo">01</span></b><span id="waveCount"></span><span id="waveKills"></span><button id="travelOpen" hidden>切层</button><button id="labOpen" aria-controls="labTools" hidden>能力</button><button id="shopBtn" aria-label="打开武器库"></button></div>
  <div id="waveHint"></div><div id="wound"></div><div id="hitDir"></div>
  <div id="sight">
 <span id="hipReticle"><i></i><i></i><i></i><i></i></span>
@@ -881,7 +943,7 @@ body.live #siteLinks:hover{opacity:1}
 <div id="fps" style="position:fixed;top:1vh;left:50%;transform:translateX(-50%);font:14px monospace;text-shadow:1px 1px 2px #111" hidden></div>
 <button type="button" id="skipArrival">跳过开场 <kbd>空格</kbd></button>
 <div id="fade"></div><div id="loading" role="status" aria-live="polite">
-<strong>LEVEL 0</strong><div>BETA v0.4</div><div id="bar"><i id="progress"></i></div>
+<strong>LEVEL 0</strong><div>BETA v0.5</div><div id="bar"><i id="progress"></i></div>
 <div id="status">正在载入场景</div><div id="wait" hidden><div id="slowMsg">加载时间较长，可继续等待或使用极致流畅。</div>
 
 
@@ -907,5 +969,5 @@ function sceneError(){
 loadingStep('正在下载基础场景',12);
 
 </script>
-<script async src="./assets/archive-local.js?v=archive-speed-54" onerror="sceneError()"></script>
+<script async src="./assets/archive-local.js?v=archive-v05-01" onerror="sceneError()"></script>
 </body></html>
