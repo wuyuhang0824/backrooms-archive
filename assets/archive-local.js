@@ -5094,7 +5094,7 @@ const hall=(()=>{
     if(keyMatches(p,l)&&p.age-p.keySlot.at<.91)return;
     if(!slot&&idx>=0&&idx<deck)return {button:idx,name:'返回 '+decks[idx]+'　·　无需钥匙',floor:idx,l};
     if(idx===2&&emergencyLift(l))
-     return {button:idx,name:'B3　·　故障警报　·　进入 Level ! 急诊区',emergency:true,l};
+     return {button:idx,name:waitingForWard.has(p)?'B3　·　已请求前往 Level !':'B3　·　故障警报　·　进入 Level ! 急诊区',emergency:true,l};
     if(deck===2)return {button:idx,name:'B3　·　已到最底层，请按 B1 或 B2',l};
     if(!keyMatches(p,l))return {button:idx,name:p.liftKey?'插入电梯钥匙':'需要电梯钥匙　·　搜索容器',l,insert:true};
     if(idx>=0&&idx<3)return {button:idx,name:idx===deck+1?'按下 '+decks[idx]+'　·　消耗钥匙':'下行请按 '+decks[deck+1],floor:idx,l}
@@ -5114,21 +5114,49 @@ const hall=(()=>{
   }
  }
  // Cabinet feedback is transient, never serialized into exploration saves.
- const liftTap=new WeakMap();
+ const liftTap=new WeakMap(),waitingForWard=new WeakMap();
+ function insideCabin(p,l){
+  return l&&Math.abs(p.x-l.x)<1.07&&p.y>l.y+.33&&p.y<l.y+3.19
+ }
+ function startWardRide(p,l){
+  waitingForWard.delete(p);
+  p.ride={to:'!',t:0,x:l.x,y:l.y};
+  clearMovement();$('useDoor').hidden=true
+ }
+ // Only the live simulation may start a ride. Async callbacks never move a
+ // paused player or a player who has left the cabin or returned upstairs.
+ function checkLift(p){
+  const request=waitingForWard.get(p);
+  if(!request)return;
+  if(p.deck!==2||p.ride||p.death||p.inPath||!insideCabin(p,request.l)){
+   waitingForWard.delete(p);return
+  }
+  if(p.out||p.preWarn||p.threat){
+   waitingForWard.delete(p);survival.warn(p,'供电中断　·　恢复后请再按 B3');return
+  }
+  if(request.failed){
+   waitingForWard.delete(p);survival.warn(p,'Level ! 加载失败　·　请检查网络后按 B3 重试');return
+  }
+  if(hospital.ready&&!p.using&&!p.jump&&mode==='live')startWardRide(p,request.l)
+ }
  function operate(p,a){
   if(a.l){
+   if(a.emergency&&waitingForWard.has(p))return true;
    if(Number.isInteger(a.button)&&a.button>=0&&a.button<3&&!(a.insert&&p.liftKey)){
     liftTap.set(p,{x:a.l.x,y:a.l.y,f:a.button,at:p.age,deck});
     hallAudio.latch('cap')
    }
    if(a.emergency){
     if(p.out||p.preWarn||p.threat){survival.warn(p,'等待供电恢复');return true}
-    if(!hospital.ready){
-     survival.warn(p,'电梯故障　·　正在接通应急电源');
-     hospital.prepare().then(()=>survival.warn(p,'警报 ！　按下 B3 前往急诊区')).catch(()=>survival.warn(p,'接通失败　·　按 B3 重试'));return true
+    if(hospital.ready)startWardRide(p,a.l);
+    else{
+     const request={l:a.l,failed:false};
+     waitingForWard.set(p,request);
+     hospital.prepare().catch(error=>{
+      request.failed=true;console.warn('Level ! 加载失败',error)
+     })
     }
-    p.ride={to:'!',t:0,x:a.l.x,y:a.l.y};
-    clearMovement();$('useDoor').hidden=true;return true
+    return true
    }
    const up=Number.isInteger(a.floor)&&a.floor>=0&&a.floor<deck;
    if(!up&&deck===2){survival.warn(p,'请按 B1 或 B2 返回上层');return true}
@@ -5146,6 +5174,7 @@ const hall=(()=>{
     delete p.liftKey;delete p.keyDrops;p.searched=0
    }else if(p.keySlot)hallAudio.latch('take');
    delete p.keySlot;
+   waitingForWard.delete(p);
    p.ride={to:a.floor,t:0,x:a.l.x,y:a.l.y};
    clearMovement();p.rear=0;
    
@@ -6871,7 +6900,13 @@ const hall=(()=>{
  function signal(p){
   if(arena)return;
   const l=p.level===1&&!p.inPath&&local(p.x,p.y).m?.lift;
-  const inside=l&&Math.abs(p.x-l.x)<1.07&&p.y>l.y+.33&&p.y<l.y+3.19;
+  const inside=insideCabin(p,l);
+  if(inside&&waitingForWard.has(p)){
+   $('signal').hidden=false;
+   const status=hospital.retrying?'正在重试':'加载中';
+   textIfChanged('signal','Level !　·　'+status+' '+hospital.progress+'%　·　就绪后自动出发');
+   return
+  }
   const msg=p.ride?'电梯运行中　·　'+(p.ride.to==='!'?'Level ! · 急诊区':decks[p.ride.to]):inside&&!(p.until>p.age)?(emergencyLift(l)?'故障警报　·　按 B3 进入 Level !　／　B1、B2 返回上层':deck===2?'上行直接按 B1 或 B2　·　无需钥匙':deck===1?(p.keySlot?'按 B1 返回　·　按 B3 消耗钥匙':'按 B1 免费返回　·　下行至 B3 需插钥匙'):p.keySlot?'按下 '+decks[deck+1]+'　·　消耗一把钥匙':p.liftKey?'对准面板插入电梯钥匙':'需要电梯钥匙　·　搜索板条箱或普通后备箱'):p.preWarn?'灯光不稳　·　留意周围':p.threat?.type==='chase'?p.threat.time<1.22?'':(p.threat.time>4.5?'':touch?'快跑　·　推满摇杆，拐弯甩开它们':'快跑　·　Shift 奔跑　·　按住 H 回头'):p.until>p.age?p.message:p.refuge&&p.out?'绿灯区供电正常　·　门外停电中':p.inPath&&p.gridBackAt>p.age?'过道仍在停电　·　小径供电正常':p.out>0?(p.threat?.type==='arm'?'头顶有声音　·　用手电照射':p.threat?'电力中断　·　关灯并保持安静':'电力中断'):p.zoneUntil>p.age?'LEVEL 1　/　宜居地带　·　'+areaName(p):'';
   $('signal').hidden=!msg;textIfChanged('signal',msg)
  }
@@ -8376,7 +8411,7 @@ const hall=(()=>{
   }
   if(armed&&!p.using&&(!team||squad.me!==-2))pistol.draw(p,meshes.kitGlove,scoped?scopeTarget.tex:null,span);else drawSupply(p,g)
  }
- return {get grip(){return meshes.kitGlove},syncLiftFilm,buildSupplies,prepareKit,wardKit,impact,intersectsMesh,covered,kill,riding,space,respawn,resumeSpace,enterDoor,portalPrompt,areaName,camera,spawn,fatalCam,blackout,encounter,collision,support,draw,prepare,preparePaths,get pathMask(){return pathMask},advance,signal,nearbyCase,casePrompt,search,attempt,voltage,local,get mask(){return mask}}
+ return {get grip(){return meshes.kitGlove},syncLiftFilm,buildSupplies,prepareKit,wardKit,impact,intersectsMesh,covered,kill,riding,space,respawn,resumeSpace,enterDoor,checkLift,portalPrompt,areaName,camera,spawn,fatalCam,blackout,encounter,collision,support,draw,prepare,preparePaths,get pathMask(){return pathMask},advance,signal,nearbyCase,casePrompt,search,attempt,voltage,local,get mask(){return mask}}
 })();
 
 // Damage values are shared by the worker, peer hosts and wave simulation.
@@ -8984,7 +9019,7 @@ const castModels=(()=>{
   return readMesh(path+'.bin?v=5')
  }
  async function load(){
-  g=program(`#version 300 es
+  g??=program(`#version 300 es
    layout(location=0) in vec3 prevPos;
    layout(location=1) in vec3 nextPos;
    layout(location=2) in vec2 uv;
@@ -9096,7 +9131,9 @@ const castModels=(()=>{
     color=vec4(sqrt(max(vec3(0.),1.-exp(-rgb*1.44))),0.);
    }`);
   sampler(g,'skin',9);
-  await Promise.all((team?types.slice(4):[party,bacteria,limb]).map(async m=>{
+  // Drain sibling uploads before retrying. Keep already uploaded actors.
+  const actors=await Promise.allSettled((team?types.slice(4):[party,bacteria,limb]).map(async m=>{
+   if(m.vao)return;
    const path=(m.ward?'ward/':'hall/')+m.key;
    const [data,im]=await Promise.all([actorData(path),imageFrom('./assets/'+path+(m===limb?'.png':'.jpg'),65000)]);
    const [n,frames,attacks,falls]=new Uint32Array(data,0,4);
@@ -9123,6 +9160,8 @@ const castModels=(()=>{
    const positions=new Int16Array(data,base,n*3*(frames+attacks+falls));
    Object.assign(m,{shape,positions,vao,vbo,base,frames,attacks,falls,frameBytes,tex,count:ids.length})
   }))
+  const failure=actors.find(r=>r.status==='rejected');
+  if(failure)throw failure.reason;
   if(!team)[party,limb,bacteria].forEach((model,i)=>Object.assign(types[i+1],model))
  }
  // Sample locomotion plus a separate non-looping attack. Rendering and hit
@@ -9230,7 +9269,7 @@ const castModels=(()=>{
   }
   gl.useProgram(hallShader.p)
  }
- return {types,get loaded(){return !!types[1].vao},draw,surface,prepare:()=>job??=load()}
+ return {types,get loaded(){return !!types[1].vao},draw,surface,prepare:()=>job??=load().catch(e=>{job=null;throw e})}
 })();
 // Camera-space pass rendered into the same HDR scene as the garage.
 const pistol=(()=>{
@@ -11705,7 +11744,26 @@ const hospital=(()=>{
  const arr=gl.TEXTURE_2D_ARRAY;
  function useAtlas(){gl.activeTexture(gl.TEXTURE0+10);gl.bindTexture(arr,atlas)}
  let upgrade=()=>{};
- async function load(){
+ // Count completed downloads / model groups, never elapsed time. A failed
+ // batch must finish before a manual retry touches the same GPU resources.
+ let completed=0,total=0,retrying=0,initialized=false;
+ async function required(read){
+  try{return await read()}
+  catch(error){
+   retrying++;
+   try{
+    await new Promise(resolve=>setTimeout(resolve,800));
+    return await read()
+   }finally{retrying--}
+  }
+ }
+ async function batch(tasks){
+  const results=await Promise.allSettled(tasks.map(read=>required(read).then(value=>{completed++;return value})));
+  const failure=results.find(r=>r.status==='rejected');
+  if(failure)throw failure.reason;
+  return results.map(r=>r.value)
+ }
+ async function initialize(){
   shader=program(vs,fs);
   sampler(shader,'shadowAtlas',12);sampler(shader,'atlas',10);sampler(shader,'reflected',11);primitives();
   // Repack the backpack's meshes into the ward vertex layout.
@@ -11724,6 +11782,10 @@ const hospital=(()=>{
    }
    mesh(name,bytes,indices,true)
   },5);
+  initialized=true
+ }
+ async function load(){
+  if(!initialized)await initialize();
   const props=['hospital-bed','wheelchair','stretcher','iv-drip-stand','patient-monitor','crash-cart','bedside-cabinet','exam-light','overbed-table','privacy-curtain','ventilator'];
   const maps=['floor','wall','ceiling'].flatMap(k=>['diff','nor_gl','rough'].map(layer=>'./assets/ward/'+k+'-'+layer+'.jpg'));
   props.push('room-service-cart','housekeeping-cart','luggage-rack','hotel-wardrobe','reading-armchair','minibar-cabinet','tv-console');
@@ -11733,23 +11795,29 @@ const hospital=(()=>{
   const material=k=>['Diffuse','nor_gl','Rough'].map(m=>'./assets/ward/pbr-'+k+'_'+m+'.jpg');
   maps.splice(0,3,...material('terrazzo_tiles'));
   const detailMaps=['worn_plaster_wall','decrepit_wallpaper','black_walnut_veneer_02','quatrefoil_jacquard_fabric'].flatMap(material);
-  const images=await Promise.all([...maps.map(k=>imageFrom(k)),...Array.from({length:5},(_,i)=>label(i)),imageFrom('./assets/hall/13.jpg'),
-   ...surfaces.map(k=>imageFrom('./assets/ward/'+k+'.jpg')),...[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].map(label),...detailMaps.map(k=>imageFrom(k))]);
-  atlas=gl.createTexture();useAtlas();gl.texStorage3D(arr,10,gl.RGBA8,512,512,images.length);
-  const c=document.createElement('canvas');c.width=c.height=512;
-  const g=c.getContext('2d');
-  images.forEach((im,i)=>{
-   g.drawImage(im,0,0,512,512);
-   gl.texSubImage3D(arr,0,0,0,i,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,c)
-  });
-  gl.generateMipmap(arr);gl.texParameteri(arr,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  // Stream both Vinish door meshes even on lite. Either can cover the whole
-  // corridor while the other loads or if one file is unavailable.
-  await Promise.all([
-   Promise.any([importProp(roomDoor),importProp(distantDoor)]),
-   hall.prepareKit(),loadHands(),castModels.prepare().then(()=>castReady=true),
-   ...props.map(k=>importProp(k+'-lo'))
-  ]);
+  const textures=[...maps,'./assets/hall/13.jpg',...surfaces.map(k=>'./assets/ward/'+k+'.jpg'),...detailMaps];
+  const modelsToLoad=[
+   ()=>models.has(roomDoor)||models.has(distantDoor)||Promise.any([importProp(roomDoor),importProp(distantDoor)]),
+   ()=>hall.prepareKit(),()=>sleeve||loadHands(),()=>castModels.prepare(),
+   ...props.map(k=>()=>models.has(k+'-lo')||importProp(k+'-lo'))
+  ];
+  total=textures.length+modelsToLoad.length;
+  completed=atlas?textures.length:0;
+  if(!atlas){
+   const images=await batch(textures.map(k=>()=>imageFrom(k,35000)));
+   images.splice(maps.length,0,...Array.from({length:5},(_,i)=>label(i)));
+   images.splice(images.length-detailMaps.length,0,...Array.from({length:19},(_,i)=>label(i+5)));
+   atlas=gl.createTexture();useAtlas();gl.texStorage3D(arr,10,gl.RGBA8,512,512,images.length);
+   const c=document.createElement('canvas');c.width=c.height=512;
+   const g=c.getContext('2d');
+   images.forEach((im,i)=>{
+    g.drawImage(im,0,0,512,512);
+    gl.texSubImage3D(arr,0,0,0,i,512,512,1,gl.RGBA,gl.UNSIGNED_BYTE,c)
+   });
+   gl.generateMipmap(arr);gl.texParameteri(arr,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  }
+  await batch(modelsToLoad);
+  castReady=true;
   upgrade=()=>{
    if(liteMode)return;
    upgrade=()=>{};
@@ -12504,7 +12572,7 @@ const hospital=(()=>{
   if(p.using)hall.wardKit(p);else if(!labStory||!battle.gun)hands(p)
  }
  function addVec(a,b,t){return a.map((x,j)=>x*Math.cos(t)+b[j]*Math.sin(t))}
- return {prepare,draw,upgrade:()=>upgrade(),get ready(){return castReady}}
+ return {prepare,draw,upgrade:()=>upgrade(),get ready(){return castReady},get progress(){return total?Math.floor(100*completed/total):0},get retrying(){return retrying>0}}
 })();
 // Level 94, daylight. Metres, Z up. The ground, foot contacts, stems and buildings
 // all sample the same surface. Only the visible terrain patch is kept on the GPU.
@@ -15428,7 +15496,7 @@ function motion(dt,activeDt=dt){
  const distance=Math.hypot(p.x-x0,p.y-y0),rate=distance/Math.max(dt,.0001);
  if(p.level===94)meadow.move(p,dt,rate);
  if(!p.level&&!p.manila)evolve(p,dt,y0);
- if(p.level===1){if(!battle?.lab?.Digit7||arena)hall.advance(p,activeDt,rate);if(p.death)return hall.fatalCam(p,0)}if(wet)pool.advance(p,dt,rate);
+ if(p.level===1){if(!battle?.lab?.Digit7||arena)hall.advance(p,activeDt,rate);hall.checkLift(p);if(p.ride)return hall.riding(p,0);if(p.death)return hall.fatalCam(p,0)}if(wet)pool.advance(p,dt,rate);
  if(labStory)endless.tick(p,dt,rate);
  const prev=gait;if(!battle?.lab?.KeyY&&!p.air&&!p.slide&&(!p.jump||p.jump.rest))gait+=distance/(swimming?1.64:.84+Math.max(0,rate-1.6)*.18);
  if(Math.floor(prev)!==Math.floor(gait)){if(wet)pool.splash(p);else foot(Math.floor(gait),rate)}
